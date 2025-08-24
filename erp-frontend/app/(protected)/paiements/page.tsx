@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CreditCard, Plus, ArrowLeft, Loader2 } from "lucide-react"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Invoice {
   id: number
@@ -70,6 +71,7 @@ export default function PaiementsPage() {
         console.error(`API Error ${paymentsRes.status}: ${paymentsRes.url}`, errorText)
         throw new Error(`Erreur ${paymentsRes.status}: ${paymentsRes.statusText}`)
       }
+
       if (!invoicesRes.ok) {
         const errorText = await invoicesRes.text()
         console.error(`API Error ${invoicesRes.status}: ${invoicesRes.url}`, errorText)
@@ -96,6 +98,7 @@ export default function PaiementsPage() {
     if (!newPayment.invoice_id) {
       errors.invoice_id = "La facture est requise"
     }
+
     if (!newPayment.montant || parseFloat(newPayment.montant) <= 0) {
       errors.montant = "Le montant doit être positif"
     }
@@ -229,6 +232,7 @@ export default function PaiementsPage() {
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Paiements</h1>
               </div>
             </div>
+            
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center space-x-2">
@@ -246,7 +250,7 @@ export default function PaiementsPage() {
                 <form onSubmit={handleCreatePayment} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="invoice_id">Facture *</Label>
-                    <Select value={newPayment.invoice_id} onValueChange={(value) => setNewPayment({ ...newPayment, invoice_id: value })}>
+                    <Select value={newPayment.invoice_id} onValueChange={(value: string) => setNewPayment({ ...newPayment, invoice_id: value })}>
                       <SelectTrigger className={validationErrors.invoice_id ? "border-red-500" : ""}>
                         <SelectValue placeholder="Sélectionner une facture" />
                       </SelectTrigger>
@@ -282,7 +286,7 @@ export default function PaiementsPage() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="mode">Mode de paiement</Label>
-                      <Select value={newPayment.mode} onValueChange={(value) => setNewPayment({ ...newPayment, mode: value })}>
+                      <Select value={newPayment.mode} onValueChange={(value: string) => setNewPayment({ ...newPayment, mode: value })}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -306,7 +310,6 @@ export default function PaiementsPage() {
                       onChange={(e) => setNewPayment({ ...newPayment, date_paiement: e.target.value })}
                     />
                   </div>
-
                   <div className="flex justify-end space-x-2 pt-4">
                     <Button type="button" variant="outline" onClick={resetForm}>
                       Réinitialiser
@@ -334,11 +337,28 @@ export default function PaiementsPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des paiements</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Suivez vos paiements et gérez le statut de vos factures
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des paiements</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Suivez vos paiements et gérez le statut de vos factures
+            </p>
+          </div>
+          {payments.length > 0 && (
+            <ExportButtons 
+              data={payments.map(payment => ({
+                "ID": payment.id,
+                "Facture": payment.invoice.numero,
+                "Client": payment.invoice.order.client.prenom ? `${payment.invoice.order.client.prenom} ${payment.invoice.order.client.nom}` : payment.invoice.order.client.nom,
+                "Montant": `${parseFloat(payment.montant).toFixed(2)} €`,
+                "Mode": payment.mode || "",
+                "Date paiement": payment.date_paiement ? new Date(payment.date_paiement).toLocaleDateString() : "",
+                "Statut": payment.statut,
+                "Date création": new Date(payment.created_at).toLocaleDateString()
+              }))}
+              filename="paiements"
+            />
+          )}
         </div>
 
         {/* Error Display */}

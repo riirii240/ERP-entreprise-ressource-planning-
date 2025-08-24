@@ -1,11 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Progress } from "@/components/ui/progress"
 import {
   BarChart,
@@ -21,6 +20,7 @@ import {
   ResponsiveContainer,
   AreaChart,
   Area,
+  Tooltip,
 } from "recharts"
 import {
   TrendingUp,
@@ -34,51 +34,105 @@ import {
   BarChart3,
   PieChartIcon,
   Activity,
+  Loader2,
 } from "lucide-react"
 import ExportButtons from "./ExportButtons"
+import { authFetch } from "@/lib/api"
 
-
-const salesByMonth = [
-  { month: "Jan", ventes: 4000, commandes: 24, clients: 12 },
-  { month: "Fév", ventes: 3000, commandes: 18, clients: 8 },
-  { month: "Mar", ventes: 5000, commandes: 32, clients: 15 },
-  { month: "Avr", ventes: 4500, commandes: 28, clients: 13 },
-  { month: "Mai", ventes: 6000, commandes: 38, clients: 18 },
-  { month: "Jun", ventes: 5500, commandes: 35, clients: 16 },
-  { month: "Jul", ventes: 7000, commandes: 42, clients: 22 },
-  { month: "Aoû", ventes: 6500, commandes: 39, clients: 20 },
-  { month: "Sep", ventes: 8000, commandes: 48, clients: 25 },
-  { month: "Oct", ventes: 7500, commandes: 45, clients: 23 },
-  { month: "Nov", ventes: 9000, commandes: 54, clients: 28 },
-  { month: "Déc", ventes: 8500, commandes: 51, clients: 26 },
+// Données par défaut (fallback)
+const defaultSalesByMonth = [
+  { month: "Jan", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Fév", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Mar", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Avr", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Mai", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Jun", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Jul", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Aoû", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Sep", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Oct", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Nov", ventes: 0, commandes: 0, clients: 0 },
+  { month: "Déc", ventes: 0, commandes: 0, clients: 0 },
 ]
 
-const productCategories = [
-  { name: "Électronique", value: 35, color: "#3B82F6", ventes: 15000 },
-  { name: "Vêtements", value: 25, color: "#10B981", ventes: 10500 },
-  { name: "Maison", value: 20, color: "#F59E0B", ventes: 8500 },
-  { name: "Sport", value: 15, color: "#EF4444", ventes: 6200 },
-  { name: "Autres", value: 5, color: "#8B5CF6", ventes: 2100 },
+const defaultProductCategories = [
+  { name: "Aucune donnée", value: 100, color: "#6B7280", ventes: 0 },
 ]
 
-const topProducts = [
-  { nom: "Ordinateur portable", ventes: 45, revenus: 40455, croissance: 12 },
-  { nom: "Smartphone", ventes: 38, revenus: 22800, croissance: 8 },
-  { nom: 'Écran 24"', ventes: 32, revenus: 6400, croissance: -3 },
-  { nom: "Clavier mécanique", ventes: 28, revenus: 3640, croissance: 15 },
-  { nom: "Souris sans fil", ventes: 25, revenus: 750, croissance: 5 },
+const defaultTopProducts = [
+  { nom: "Aucun produit", ventes: 0, revenus: 0, croissance: 0 },
 ]
 
-const clientsData = [
-  { segment: "Nouveaux", count: 45, percentage: 25, color: "#3B82F6" },
-  { segment: "Réguliers", count: 89, percentage: 50, color: "#10B981" },
-  { segment: "VIP", count: 34, percentage: 19, color: "#F59E0B" },
-  { segment: "Inactifs", count: 12, percentage: 6, color: "#EF4444" },
+const defaultClientsData = [
+  { segment: "Aucun client", count: 0, percentage: 100, color: "#6B7280" },
 ]
 
 export default function RapportsPage() {
   const [selectedPeriod, setSelectedPeriod] = useState("12months")
   const [loading, setLoading] = useState(false)
+  const [dataLoading, setDataLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  
+  // États pour les données dynamiques
+  const [kpis, setKpis] = useState({
+    revenue: { value: 0, growth: 0, formatted: "0 €" },
+    orders: { value: 0, growth: 0, formatted: "0" },
+    newClients: { value: 0, growth: 0, formatted: "0" },
+    conversionRate: { value: 0, growth: 0, formatted: "0%" }
+  })
+  const [salesByMonth, setSalesByMonth] = useState(defaultSalesByMonth)
+  const [productCategories, setProductCategories] = useState(defaultProductCategories)
+  const [topProducts, setTopProducts] = useState(defaultTopProducts)
+  const [clientsData, setClientsData] = useState(defaultClientsData)
+  const [performanceComparison, setPerformanceComparison] = useState([])
+  const [monthlyObjectives, setMonthlyObjectives] = useState({
+    revenue: { target: 80000, current: 0, percentage: 0, formattedCurrent: '0€', formattedTarget: '80,000€' },
+    newClients: { target: 100, current: 0, percentage: 0, formattedCurrent: '0', formattedTarget: '100' },
+    orders: { target: 500, current: 0, percentage: 0, formattedCurrent: '0', formattedTarget: '500' }
+  })
+
+  // Charger les données au montage et quand la période change
+  useEffect(() => {
+    loadRapportsData()
+  }, [selectedPeriod])
+
+  const loadRapportsData = async () => {
+    try {
+      setDataLoading(true)
+      setError(null)
+      
+      const response = await authFetch(`rapports?period=${selectedPeriod}`)
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        throw new Error(`Erreur ${response.status}: ${response.statusText}`)
+      }
+      
+      const data = await response.json()
+      
+      // Mettre à jour tous les états avec les données de l'API
+      setKpis(data.kpis || kpis)
+      setSalesByMonth(data.salesByMonth || defaultSalesByMonth)
+      setProductCategories(data.productCategories || defaultProductCategories)
+      setTopProducts(data.topProducts || defaultTopProducts)
+      setClientsData(data.clientsData || defaultClientsData)
+      setPerformanceComparison(data.performanceComparison || [])
+      setMonthlyObjectives(data.monthlyObjectives || monthlyObjectives)
+      
+    } catch (error: any) {
+      console.error('Erreur lors du chargement des rapports:', error)
+      setError(error.message || "Erreur lors du chargement des rapports")
+      
+      // Utiliser les données par défaut en cas d'erreur
+      setSalesByMonth(defaultSalesByMonth)
+      setProductCategories(defaultProductCategories)
+      setTopProducts(defaultTopProducts)
+      setClientsData(defaultClientsData)
+    } finally {
+      setDataLoading(false)
+    }
+  }
 
   const handleExport = (type: string) => {
     setLoading(true)
@@ -89,10 +143,25 @@ export default function RapportsPage() {
     }, 2000)
   }
 
-
-
   return (
     <div className="space-y-8 animate-fade-in">
+      {/* Error Display */}
+      {error && (
+        <Card className="mb-6 border-red-200 bg-red-50 dark:bg-red-900/20">
+          <CardContent className="pt-6">
+            <p className="text-red-800 dark:text-red-200">{error}</p>
+            <Button 
+              onClick={loadRapportsData} 
+              variant="outline" 
+              size="sm" 
+              className="mt-2"
+            >
+              Réessayer
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
         <div>
@@ -119,7 +188,19 @@ export default function RapportsPage() {
           </Select>
           <ExportButtons 
             data={[
-              { "Période": selectedPeriod, "Chiffre d'affaires": "72,450 €", "Commandes": 456, "Nouveaux clients": 89, "Taux de conversion": "3.2%" },
+              { 
+                "Période": selectedPeriod, 
+                "Chiffre d'affaires": kpis.revenue.formatted, 
+                "Commandes": kpis.orders.value, 
+                "Nouveaux clients": kpis.newClients.value, 
+                "Taux de conversion": kpis.conversionRate.formatted 
+              },
+              {
+                "Objectifs mensuels": "Progression",
+                "Chiffre d'affaires": `${monthlyObjectives.revenue.percentage}% (${monthlyObjectives.revenue.formattedCurrent} / ${monthlyObjectives.revenue.formattedTarget})`,
+                "Nouveaux clients": `${monthlyObjectives.newClients.percentage}% (${monthlyObjectives.newClients.formattedCurrent} / ${monthlyObjectives.newClients.formattedTarget})`,
+                "Commandes": `${monthlyObjectives.orders.percentage}% (${monthlyObjectives.orders.formattedCurrent} / ${monthlyObjectives.orders.formattedTarget})`
+              },
               ...salesByMonth,
               ...productCategories,
               ...topProducts,
@@ -137,10 +218,22 @@ export default function RapportsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Chiffre d'affaires</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">72,450 €</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {dataLoading ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                  ) : (
+                    kpis.revenue.formatted
+                  )}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                  <span className="text-sm text-green-600 dark:text-green-400">+23.5%</span>
+                  {kpis.revenue.growth >= 0 ? (
+                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                  ) : (
+                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                  )}
+                  <span className={`text-sm ${kpis.revenue.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {kpis.revenue.growth >= 0 ? '+' : ''}{kpis.revenue.growth}%
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-xl">
@@ -155,10 +248,22 @@ export default function RapportsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Commandes</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">456</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {dataLoading ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                  ) : (
+                    kpis.orders.formatted
+                  )}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                  <span className="text-sm text-green-600 dark:text-green-400">+18.2%</span>
+                  {kpis.orders.growth >= 0 ? (
+                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                  ) : (
+                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                  )}
+                  <span className={`text-sm ${kpis.orders.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {kpis.orders.growth >= 0 ? '+' : ''}{kpis.orders.growth}%
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-xl">
@@ -173,10 +278,22 @@ export default function RapportsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Nouveaux clients</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">89</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {dataLoading ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                  ) : (
+                    kpis.newClients.formatted
+                  )}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
-                  <span className="text-sm text-red-600 dark:text-red-400">-5.1%</span>
+                  {kpis.newClients.growth >= 0 ? (
+                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                  ) : (
+                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                  )}
+                  <span className={`text-sm ${kpis.newClients.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {kpis.newClients.growth >= 0 ? '+' : ''}{kpis.newClients.growth}%
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-purple-100 dark:bg-purple-900/20 rounded-xl">
@@ -191,10 +308,22 @@ export default function RapportsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Taux de conversion</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">3.2%</p>
+                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                  {dataLoading ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                  ) : (
+                    kpis.conversionRate.formatted
+                  )}
+                </p>
                 <div className="flex items-center mt-2">
-                  <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
-                  <span className="text-sm text-green-600 dark:text-green-400">+0.8%</span>
+                  {kpis.conversionRate.growth >= 0 ? (
+                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                  ) : (
+                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                  )}
+                  <span className={`text-sm ${kpis.conversionRate.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    {kpis.conversionRate.growth >= 0 ? '+' : ''}{kpis.conversionRate.growth}%
+                  </span>
                 </div>
               </div>
               <div className="p-3 bg-orange-100 dark:bg-orange-900/20 rounded-xl">
@@ -237,12 +366,7 @@ export default function RapportsPage() {
                 <CardDescription>Chiffre d'affaires mensuel sur 12 mois</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer
-                  config={{
-                    ventes: { label: "Ventes", color: "hsl(var(--chart-1))" },
-                  }}
-                  className="h-[300px]"
-                >
+                <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={salesByMonth}>
                       <defs>
@@ -254,7 +378,7 @@ export default function RapportsPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="month" stroke="#6B7280" />
                       <YAxis stroke="#6B7280" />
-                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Tooltip />
                       <Area
                         type="monotone"
                         dataKey="ventes"
@@ -265,7 +389,7 @@ export default function RapportsPage() {
                       />
                     </AreaChart>
                   </ResponsiveContainer>
-                </ChartContainer>
+                </div>
               </CardContent>
             </Card>
 
@@ -278,24 +402,18 @@ export default function RapportsPage() {
                 <CardDescription>Évolution du nombre de commandes et nouveaux clients</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer
-                  config={{
-                    commandes: { label: "Commandes", color: "#10B981" },
-                    clients: { label: "Nouveaux clients", color: "#F59E0B" },
-                  }}
-                  className="h-[300px]"
-                >
+                <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={salesByMonth}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="month" stroke="#6B7280" />
                       <YAxis stroke="#6B7280" />
-                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Tooltip />
                       <Line type="monotone" dataKey="commandes" stroke="#10B981" strokeWidth={3} />
                       <Line type="monotone" dataKey="clients" stroke="#F59E0B" strokeWidth={3} />
                     </LineChart>
                   </ResponsiveContainer>
-                </ChartContainer>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -312,7 +430,7 @@ export default function RapportsPage() {
                 <CardDescription>Ventes par catégorie de produits</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={{}} className="h-[300px]">
+                <div className="h-[300px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -327,10 +445,10 @@ export default function RapportsPage() {
                           <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                       </Pie>
-                      <ChartTooltip />
+                      <Tooltip />
                     </PieChart>
                   </ResponsiveContainer>
-                </ChartContainer>
+                </div>
               </CardContent>
             </Card>
 
@@ -420,22 +538,17 @@ export default function RapportsPage() {
                 <CardDescription>Nouveaux clients par mois</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer
-                  config={{
-                    clients: { label: "Nouveaux clients", color: "#10B981" },
-                  }}
-                  className="h-[250px]"
-                >
+                <div className="h-[250px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={salesByMonth}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="month" stroke="#6B7280" />
                       <YAxis stroke="#6B7280" />
-                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Tooltip />
                       <Bar dataKey="clients" fill="#10B981" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
-                </ChartContainer>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -451,26 +564,59 @@ export default function RapportsPage() {
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span>Chiffre d'affaires</span>
-                    <span>72,450€ / 80,000€</span>
+                    <span>
+                      {dataLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin inline" />
+                      ) : (
+                        `${monthlyObjectives.revenue.formattedCurrent} / ${monthlyObjectives.revenue.formattedTarget}`
+                      )}
+                    </span>
                   </div>
-                  <Progress value={90.5} className="h-2" />
-                  <p className="text-xs text-gray-500 mt-1">90.5% de l'objectif atteint</p>
+                  <Progress 
+                    value={dataLoading ? 0 : monthlyObjectives.revenue.percentage} 
+                    className="h-2" 
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    {dataLoading ? "Chargement..." : `${monthlyObjectives.revenue.percentage}% de l'objectif atteint`}
+                  </p>
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span>Nouveaux clients</span>
-                    <span>89 / 100</span>
+                    <span>
+                      {dataLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin inline" />
+                      ) : (
+                        `${monthlyObjectives.newClients.formattedCurrent} / ${monthlyObjectives.newClients.formattedTarget}`
+                      )}
+                    </span>
                   </div>
-                  <Progress value={89} className="h-2" />
-                  <p className="text-xs text-gray-500 mt-1">89% de l'objectif atteint</p>
+                  <Progress 
+                    value={dataLoading ? 0 : monthlyObjectives.newClients.percentage} 
+                    className="h-2" 
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    {dataLoading ? "Chargement..." : `${monthlyObjectives.newClients.percentage}% de l'objectif atteint`}
+                  </p>
                 </div>
                 <div>
                   <div className="flex justify-between text-sm mb-2">
                     <span>Commandes</span>
-                    <span>456 / 500</span>
+                    <span>
+                      {dataLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin inline" />
+                      ) : (
+                        `${monthlyObjectives.orders.formattedCurrent} / ${monthlyObjectives.orders.formattedTarget}`
+                      )}
+                    </span>
                   </div>
-                  <Progress value={91.2} className="h-2" />
-                  <p className="text-xs text-gray-500 mt-1">91.2% de l'objectif atteint</p>
+                  <Progress 
+                    value={dataLoading ? 0 : monthlyObjectives.orders.percentage} 
+                    className="h-2" 
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    {dataLoading ? "Chargement..." : `${monthlyObjectives.orders.percentage}% de l'objectif atteint`}
+                  </p>
                 </div>
               </CardContent>
             </Card>
@@ -484,31 +630,25 @@ export default function RapportsPage() {
                 <CardDescription>Comparaison avec la période précédente</CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer
-                  config={{
-                    current: { label: "Période actuelle", color: "#3B82F6" },
-                    previous: { label: "Période précédente", color: "#E5E7EB" },
-                  }}
-                  className="h-[250px]"
-                >
+                <div className="h-[250px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
-                      data={[
-                        { metric: "Ventes", current: 72450, previous: 58900 },
-                        { metric: "Commandes", current: 456, previous: 385 },
-                        { metric: "Clients", current: 89, previous: 94 },
-                        { metric: "Conversion", current: 3.2, previous: 2.8 },
+                      data={performanceComparison.length > 0 ? performanceComparison : [
+                        { metric: "Ventes", current: 0, previous: 0 },
+                        { metric: "Commandes", current: 0, previous: 0 },
+                        { metric: "Clients", current: 0, previous: 0 },
+                        { metric: "Conversion", current: 0, previous: 0 },
                       ]}
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="metric" stroke="#6B7280" />
                       <YAxis stroke="#6B7280" />
-                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Tooltip />
                       <Bar dataKey="previous" fill="#E5E7EB" radius={[4, 4, 0, 0]} />
                       <Bar dataKey="current" fill="#3B82F6" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
-                </ChartContainer>
+                </div>
               </CardContent>
             </Card>
           </div>

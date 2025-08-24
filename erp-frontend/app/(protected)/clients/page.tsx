@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { Users, Plus, ArrowLeft, Edit, Trash2, Loader2 } from "lucide-react"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Client {
   id: number
@@ -29,7 +30,9 @@ export default function ClientsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingClient, setEditingClient] = useState<Client | null>(null)
   const [newClient, setNewClient] = useState({
     nom: "",
     prenom: "",
@@ -80,7 +83,7 @@ export default function ClientsPage() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.email)) {
       errors.email = "Format d'email invalide"
     }
-
+    
     setValidationErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -91,7 +94,7 @@ export default function ClientsPage() {
     if (!validateForm()) {
       return
     }
-
+    
     setIsSubmitting(true)
     try {
       const clientData = {
@@ -103,19 +106,19 @@ export default function ClientsPage() {
         ville: newClient.ville.trim() || undefined,
         pays: newClient.pays.trim() || undefined
       }
-
+      
       const response = await authFetch('clients', {
         method: 'POST',
         body: JSON.stringify(clientData),
       })
-
+      
       if (!response.ok) {
         const errorText = await response.text()
         console.error(`API Error ${response.status}: ${response.url}`, errorText)
         const errorData = await response.json()
         throw new Error(errorData.message || `Erreur ${response.status}`)
       }
-
+      
       // Reset form and close modal
       setNewClient({
         nom: "",
@@ -136,6 +139,97 @@ export default function ClientsPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const handleEditClient = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!editingClient || !validateForm()) {
+      return
+    }
+    
+    setIsSubmitting(true)
+    try {
+      const clientData = {
+        nom: newClient.nom.trim(),
+        prenom: newClient.prenom.trim() || undefined,
+        email: newClient.email.trim(),
+        telephone: newClient.telephone.trim() || undefined,
+        adresse: newClient.adresse.trim() || undefined,
+        ville: newClient.ville.trim() || undefined,
+        pays: newClient.pays.trim() || undefined
+      }
+      
+      const response = await authFetch(`clients/${editingClient.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(clientData),
+      })
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        const errorData = await response.json()
+        throw new Error(errorData.message || `Erreur ${response.status}`)
+      }
+      
+      // Reset form and close modal
+      setNewClient({
+        nom: "",
+        prenom: "",
+        email: "",
+        telephone: "",
+        adresse: "",
+        ville: "",
+        pays: ""
+      })
+      setValidationErrors({})
+      setEditingClient(null)
+      setIsEditDialogOpen(false)
+      
+      // Reload clients
+      await loadClients()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la modification du client")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDeleteClient = async (clientId: number) => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer ce client ?")) {
+      return
+    }
+    
+    try {
+      const response = await authFetch(`clients/${clientId}`, {
+        method: 'DELETE',
+      })
+      
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        throw new Error(`Erreur ${response.status}: ${response.statusText}`)
+      }
+      
+      // Reload clients
+      await loadClients()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la suppression du client")
+    }
+  }
+
+  const openEditDialog = (client: Client) => {
+    setEditingClient(client)
+    setNewClient({
+      nom: client.nom,
+      prenom: client.prenom || "",
+      email: client.email,
+      telephone: client.telephone || "",
+      adresse: client.adresse || "",
+      ville: client.ville || "",
+      pays: client.pays || ""
+    })
+    setIsEditDialogOpen(true)
   }
 
   const resetForm = () => {
@@ -178,6 +272,7 @@ export default function ClientsPage() {
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Clients</h1>
               </div>
             </div>
+            
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center space-x-2">
@@ -283,17 +378,133 @@ export default function ClientsPage() {
                 </form>
               </DialogContent>
             </Dialog>
+
+            {/* Edit Client Dialog */}
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Modifier le client</DialogTitle>
+                  <DialogDescription>
+                    Modifiez les informations du client. Les champs marqués d'un * sont obligatoires.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEditClient} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-nom">Nom *</Label>
+                      <Input
+                        id="edit-nom"
+                        value={newClient.nom}
+                        onChange={(e) => setNewClient({ ...newClient, nom: e.target.value })}
+                        className={validationErrors.nom ? "border-red-500" : ""}
+                      />
+                      {validationErrors.nom && (
+                        <p className="text-sm text-red-500">{validationErrors.nom}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-prenom">Prénom</Label>
+                      <Input
+                        id="edit-prenom"
+                        value={newClient.prenom}
+                        onChange={(e) => setNewClient({ ...newClient, prenom: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-email">Email *</Label>
+                    <Input
+                      id="edit-email"
+                      type="email"
+                      value={newClient.email}
+                      onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
+                      className={validationErrors.email ? "border-red-500" : ""}
+                    />
+                    {validationErrors.email && (
+                      <p className="text-sm text-red-500">{validationErrors.email}</p>
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-telephone">Téléphone</Label>
+                    <Input
+                      id="edit-telephone"
+                      value={newClient.telephone}
+                      onChange={(e) => setNewClient({ ...newClient, telephone: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-adresse">Adresse</Label>
+                    <Textarea
+                      id="edit-adresse"
+                      value={newClient.adresse}
+                      onChange={(e) => setNewClient({ ...newClient, adresse: e.target.value })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-ville">Ville</Label>
+                      <Input
+                        id="edit-ville"
+                        value={newClient.ville}
+                        onChange={(e) => setNewClient({ ...newClient, ville: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-pays">Pays</Label>
+                      <Input
+                        id="edit-pays"
+                        value={newClient.pays}
+                        onChange={(e) => setNewClient({ ...newClient, pays: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                      Annuler
+                    </Button>
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Modification...
+                        </>
+                      ) : (
+                        "Modifier le client"
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des clients</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Gérez votre base de clients et leurs informations
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des clients</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Gérez votre base de clients et leurs informations
+            </p>
+          </div>
+          {clients.length > 0 && (
+            <ExportButtons 
+              data={clients.map(client => ({
+                "ID": client.id,
+                "Nom": client.nom,
+                "Prénom": client.prenom || "",
+                "Email": client.email,
+                "Téléphone": client.telephone || "",
+                "Adresse": client.adresse || "",
+                "Ville": client.ville || "",
+                "Pays": client.pays || "",
+                "Date création": new Date(client.created_at).toLocaleDateString()
+              }))}
+              filename="clients"
+            />
+          )}
         </div>
 
         {/* Error Display */}
@@ -364,10 +575,19 @@ export default function ClientsPage() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex space-x-2">
-                            <Button variant="outline" size="sm">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => openEditDialog(client)}
+                            >
                               <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="text-red-600 hover:text-red-700"
+                              onClick={() => handleDeleteClient(client.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>

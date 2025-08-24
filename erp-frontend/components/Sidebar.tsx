@@ -1,74 +1,93 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { cn } from "@/src/lib/utils"
-import { useAuth } from "@/contexts/AuthContext"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { fetchMetrics } from "@/src/lib/api"
-import {
-  LayoutDashboard,
-  Package,
-  Users,
-  FileText,
-  X,
-  ChevronLeft,
-  Settings,
-  BarChart3,
-  ShoppingCart,
-  CreditCard,
-  Bell,
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { fetchMetrics } from "@/lib/api";
+import { notificationService } from "@/lib/notificationService";
+import { 
+  LayoutDashboard, 
+  Package, 
+  Users, 
+  FileText, 
+  X, 
+  ChevronLeft, 
+  Settings, 
+  BarChart3, 
+  ShoppingCart, 
+  CreditCard, 
+  Bell, 
   HelpCircle,
-} from "lucide-react"
+} from "lucide-react";
 
 interface Metrics {
   totals: {
-    total_products: number
-    total_clients: number
-    total_orders: number
-    total_invoices: number
-    total_payments: number
-    total_revenue: number
-    pending_orders: number
-    completed_orders: number
-    paid_invoices: number
-    pending_invoices: number
-  }
+    total_products: number;
+    total_clients: number;
+    total_orders: number;
+    total_invoices: number;
+    total_payments: number;
+    total_revenue: number;
+    pending_orders: number;
+    completed_orders: number;
+    paid_invoices: number;
+    pending_invoices: number;
+  };
 }
 
 interface SidebarProps {
-  isOpen: boolean
-  isCollapsed: boolean
-  onClose: () => void
-  onToggleCollapse: () => void
+  isOpen: boolean;
+  isCollapsed: boolean;
+  onClose: () => void;
+  onToggleCollapse: () => void;
 }
 
 export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse }: SidebarProps) {
-  const pathname = usePathname()
-  const { user } = useAuth()
-  const [metrics, setMetrics] = useState<Metrics | null>(null)
-  const [loading, setLoading] = useState(true)
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   // Fonction pour récupérer les métriques
   const loadMetrics = async () => {
     try {
-      const data = await fetchMetrics()
-      setMetrics(data)
+      const data = await fetchMetrics();
+      setMetrics(data);
     } catch (error) {
-      console.error("Erreur lors du chargement des métriques:", error)
+      console.error("Erreur lors du chargement des métriques:", error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    loadMetrics()
+    loadMetrics();
     // Actualiser les métriques toutes les 30 secondes
-    const interval = setInterval(loadMetrics, 30000)
-    return () => clearInterval(interval)
-  }, [])
+    const interval = setInterval(loadMetrics, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Real-time notification count
+  useEffect(() => {
+    // Get initial count
+    setUnreadNotifications(notificationService.getUnreadCount());
+
+    // Subscribe to real-time updates
+    const handleNotificationsUpdate = () => {
+      setUnreadNotifications(notificationService.getUnreadCount());
+    };
+
+    notificationService.addListener(handleNotificationsUpdate);
+
+    return () => {
+      notificationService.removeListener(handleNotificationsUpdate);
+    };
+  }, []);
 
   // Définition de la navigation avec les vraies données
   const navigation = [
@@ -118,7 +137,7 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
       name: "Notifications",
       href: "/notifications",
       icon: Bell,
-      badge: metrics?.totals?.pending_orders?.toString() || "0",
+      badge: unreadNotifications > 0 ? unreadNotifications.toString() : null,
     },
     {
       name: "Paramètres",
@@ -132,13 +151,13 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
       icon: HelpCircle,
       badge: null,
     },
-  ]
+  ];
 
   return (
     <>
       {/* Mobile overlay */}
       {isOpen && <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" onClick={onClose} />}
-
+      
       {/* Sidebar */}
       <div
         className={cn(
@@ -160,12 +179,10 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
               </h1>
             </div>
           )}
-
           <div className="flex items-center space-x-2">
             <Button variant="ghost" size="sm" onClick={onToggleCollapse} className="hidden lg:flex p-1.5 h-auto">
               <ChevronLeft className={cn("h-4 w-4 transition-transform", isCollapsed && "rotate-180")} />
             </Button>
-
             <Button onClick={onClose} variant="ghost" size="sm" className="lg:hidden p-1.5 h-auto">
               <X className="h-4 w-4" />
             </Button>
@@ -190,7 +207,7 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
         {/* Navigation */}
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto scrollbar-hide">
           {navigation.map((item) => {
-            const isActive = pathname === item.href
+            const isActive = pathname === item.href;
             return (
               <Link
                 key={item.name}
@@ -213,7 +230,7 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
                         variant={isActive ? "secondary" : "outline"}
                         className={cn("ml-2 text-xs", isActive && "bg-white/20 text-white border-white/30")}
                       >
-                        {loading && item.badge !== "5" ? (
+                        {loading && item.badge !== "0" ? (
                           <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
                         ) : (
                           item.badge
@@ -222,7 +239,6 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
                     )}
                   </>
                 )}
-
                 {/* Tooltip for collapsed state */}
                 {isCollapsed && (
                   <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
@@ -230,25 +246,10 @@ export default function Sidebar({ isOpen, isCollapsed, onClose, onToggleCollapse
                   </div>
                 )}
               </Link>
-            )
+            );
           })}
         </nav>
-
-        {/* Bottom Notifications */}
-        {!isCollapsed && (
-          <div className="p-4 border-t border-gray-200/50 dark:border-gray-700/50">
-            <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-              <div className="flex items-center space-x-2">
-                <Bell className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-blue-900 dark:text-blue-100">Notifications</span>
-              </div>
-              <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100">
-                5
-              </Badge>
-            </div>
-          </div>
-        )}
       </div>
     </>
-  )
+  );
 }

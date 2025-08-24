@@ -20,6 +20,7 @@ class MetricsController extends Controller
         $metrics = [
             'totals' => $this->getTotals(),
             'revenueMonthly' => $this->getMonthlyRevenue(),
+            'profitsMonthly' => $this->getMonthlyProfits(),
             'topProducts' => $this->getTopProducts(),
             'latestOrders' => $this->getLatestOrders()
         ];
@@ -36,6 +37,8 @@ class MetricsController extends Controller
             'total_products' => Product::count(),
             'total_clients' => Client::count(),
             'total_orders' => Order::count(),
+            'total_invoices' => Invoice::count(),
+            'total_payments' => Payment::count(),
             'total_revenue' => Invoice::where('statut', 'payee')->sum('montant_ttc'),
             'pending_orders' => Order::where('statut', 'en_attente')->count(),
             'completed_orders' => Order::where('statut', 'livree')->count(),
@@ -66,6 +69,31 @@ class MetricsController extends Controller
             ];
         })->toArray();
     }
+
+    /**
+     * Get monthly profits for the last 12 months
+     */
+    private function getMonthlyProfits(): array
+    {
+        $profits = Invoice::selectRaw('
+                DATE_FORMAT(created_at, "%Y-%m") as month,
+                SUM(montant_ttc * 0.3) as profit
+            ')
+            ->where('statut', 'payee')
+            ->where('created_at', '>=', now()->subMonths(12))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+        return $profits->map(function ($item) {
+            return [
+                'month' => $item->month,
+                'profit' => (float) $item->profit
+            ];
+        })->toArray();
+    }
+
+
 
     /**
      * Get top selling products

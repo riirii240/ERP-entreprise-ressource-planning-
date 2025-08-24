@@ -1,18 +1,18 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useState } from "react"
-import Sidebar from "./Sidebar"
-import Navbar from "./Navbar"
-import { cn } from "@/src/lib/utils"
+import type React from "react";
+import { useState } from "react";
+import Sidebar from "./Sidebar";
+import Navbar from "./Navbar";
+import { cn } from "@/lib/utils";
 
 interface LayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export default function Layout({ children }: LayoutProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
     <div className="flex h-screen bg-white dark:bg-gray-900 overflow-hidden">
@@ -31,5 +31,5 @@ export default function Layout({ children }: LayoutProps) {
         </main>
       </div>
     </div>
-  )
+  );
 }

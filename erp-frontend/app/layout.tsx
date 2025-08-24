@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ["latin"] })
 export const metadata: Metadata = {
   title: "ERP Pro - Gestion Avancée TPE/PME",
   description: "Application d'administration ERP avancée pour TPE/PME",
-    generator: 'v0.app'
+  generator: 'v0.app'
 }
 
 export default function RootLayout({

@@ -1,28 +1,57 @@
-"use client"
+"use client";
 
-import { useAuth } from "@/contexts/AuthContext"
-import { useTheme } from "@/contexts/ThemeContext"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
+import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Menu, LogOut, User, Settings, Sun, Moon, Search, Bell, HelpCircle, ChevronLeft, ChevronRight, Minus, Maximize2, X } from "lucide-react"
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Menu, LogOut, User, Settings, Sun, Moon, Search, Bell, HelpCircle, ChevronLeft, ChevronRight, Minus, Maximize2, X } from "lucide-react";
+import { notificationService } from "@/lib/notificationService";
 
 interface NavbarProps {
-  onMenuClick: () => void
+  onMenuClick: () => void;
 }
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
-  const { user, logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const router = useRouter();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    // Get initial count
+    setUnreadCount(notificationService.getUnreadCount());
+
+    // Subscribe to real-time updates
+    const handleNotificationsUpdate = () => {
+      setUnreadCount(notificationService.getUnreadCount());
+    };
+
+    notificationService.addListener(handleNotificationsUpdate);
+
+    return () => {
+      notificationService.removeListener(handleNotificationsUpdate);
+    };
+  }, []);
+
+  const handleNotificationsClick = () => {
+    router.push('/notifications');
+  };
+
+  const handleHelpClick = () => {
+    router.push('/aide');
+  };
 
   return (
     <header className="bg-white dark:bg-gray-900 border-b border-gray-200/50 dark:border-gray-700/50 shadow-sm">
@@ -37,7 +66,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           >
             <Menu className="h-5 w-5" />
           </Button>
-
+          
           {/* Global Search */}
           <div className="hidden md:flex relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
@@ -54,18 +83,32 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           <Button variant="ghost" size="sm" onClick={toggleTheme} className="hover:bg-gray-100 dark:hover:bg-gray-800">
             {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </Button>
-
+          
           {/* Notifications */}
-          <Button variant="ghost" size="sm" className="relative hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="relative hover:bg-gray-100 dark:hover:bg-gray-800"
+            onClick={handleNotificationsClick}
+          >
             <Bell className="h-4 w-4" />
-            <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs bg-red-500 hover:bg-red-500">3</Badge>
+            {unreadCount > 0 && (
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 p-0 text-xs bg-red-500 hover:bg-red-500">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </Badge>
+            )}
           </Button>
-
+          
           {/* Help */}
-          <Button variant="ghost" size="sm" className="hover:bg-gray-100 dark:hover:bg-gray-800">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="hover:bg-gray-100 dark:hover:bg-gray-800"
+            onClick={handleHelpClick}
+          >
             <HelpCircle className="h-4 w-4" />
           </Button>
-
+          
           {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -108,9 +151,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                 <span>Déconnexion</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
-                      </DropdownMenu>
+          </DropdownMenu>
         </div>
       </div>
     </header>
-  )
+  );
 }

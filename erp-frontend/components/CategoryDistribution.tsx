@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 export default function CategoryDistribution() {
   return (
@@ -24,5 +24,5 @@ export default function CategoryDistribution() {
         <span className="text-sm text-gray-600">5%</span>
       </div>
     </div>
-  )
+  );
 }

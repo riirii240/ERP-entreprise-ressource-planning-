@@ -1,56 +1,55 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Download, FileText, FileSpreadsheet, FileCode, FileType } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Download, FileText, FileSpreadsheet, FileCode, FileType } from "lucide-react";
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
   DropdownMenuItem, 
   DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 
 interface ExportButtonsProps {
-  data: any[]
-  filename?: string
-  className?: string
+  data: any[];
+  filename?: string;
+  className?: string;
 }
 
 export default function ExportButtons({ data, filename = "export", className = "" }: ExportButtonsProps) {
-  
   const exportToCSV = () => {
-    if (!data || data.length === 0) return
+    if (!data || data.length === 0) return;
     
-    const headers = Object.keys(data[0])
+    const headers = Object.keys(data[0]);
     const csvContent = [
       headers.join(','),
       ...data.map(row => 
         headers.map(header => {
-          const value = row[header]
+          const value = row[header];
           // Échapper les virgules et guillemets
           if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
-            return `"${value.replace(/"/g, '""')}"`
+            return `"${value.replace(/"/g, '""')}"`;
           }
-          return value
+          return value;
         }).join(',')
       )
-    ].join('\n')
+    ].join('\n');
     
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.setAttribute('href', url)
-    link.setAttribute('download', `${filename}.csv`)
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const exportToExcel = () => {
-    if (!data || data.length === 0) return
+    if (!data || data.length === 0) return;
     
     // Créer un fichier Excel simple en utilisant une table HTML
-    const headers = Object.keys(data[0])
+    const headers = Object.keys(data[0]);
     let html = `
       <html>
         <head>
@@ -76,24 +75,24 @@ export default function ExportButtons({ data, filename = "export", className = "
           </table>
         </body>
       </html>
-    `
+    `;
     
-    const blob = new Blob([html], { type: 'application/vnd.ms-excel' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.setAttribute('href', url)
-    link.setAttribute('download', `${filename}.xls`)
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.xls`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const exportToPDF = () => {
-    if (!data || data.length === 0) return
+    if (!data || data.length === 0) return;
     
     // Créer un PDF simple en utilisant jsPDF ou une approche alternative
-    const headers = Object.keys(data[0])
+    const headers = Object.keys(data[0]);
     let html = `
       <html>
         <head>
@@ -122,22 +121,22 @@ export default function ExportButtons({ data, filename = "export", className = "
           </table>
         </body>
       </html>
-    `
+    `;
     
     // Ouvrir dans une nouvelle fenêtre pour impression/PDF
-    const newWindow = window.open('', '_blank')
+    const newWindow = window.open('', '_blank');
     if (newWindow) {
-      newWindow.document.write(html)
-      newWindow.document.close()
-      newWindow.print()
+      newWindow.document.write(html);
+      newWindow.document.close();
+      newWindow.print();
     }
-  }
+  };
 
   const exportToWord = () => {
-    if (!data || data.length === 0) return
+    if (!data || data.length === 0) return;
     
     // Créer un document Word simple en utilisant une table HTML
-    const headers = Object.keys(data[0])
+    const headers = Object.keys(data[0]);
     let html = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
         <head>
@@ -163,18 +162,18 @@ export default function ExportButtons({ data, filename = "export", className = "
           </table>
         </body>
       </html>
-    `
+    `;
     
-    const blob = new Blob([html], { type: 'application/msword' })
-    const link = document.createElement('a')
-    const url = URL.createObjectURL(blob)
-    link.setAttribute('href', url)
-    link.setAttribute('download', `${filename}.doc`)
-    link.style.visibility = 'hidden'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
+    const blob = new Blob([html], { type: 'application/msword' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.doc`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <div className={`flex space-x-2 ${className}`}>
@@ -205,5 +204,5 @@ export default function ExportButtons({ data, filename = "export", className = "
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 export default function StockLevels() {
   return (
@@ -16,5 +16,5 @@ export default function StockLevels() {
         <span className="text-sm text-gray-600">8 en stock</span>
       </div>
     </div>
-  )
+  );
 }

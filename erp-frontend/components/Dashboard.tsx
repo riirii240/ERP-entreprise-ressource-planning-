@@ -1,35 +1,37 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import StockLevels from "./StockLevels"
-import CategoryDistribution from "./CategoryDistribution"
-import TrendsAnalysis from "./TrendsAnalysis"
-import {
-  Package,
-  Users,
-  FileText,
-  TrendingUp,
-  DollarSign,
-  ShoppingCart,
-  AlertTriangle,
-  Calendar,
-  Download,
-  RefreshCw,
-  Plus,
-} from "lucide-react"
-import ExportButtons from "./ExportButtons"
-import { authFetch } from "@/src/lib/api"
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import StockLevels from "./StockLevels";
+import CategoryDistribution from "./CategoryDistribution";
+import TrendsAnalysis from "./TrendsAnalysis";
+import { 
+  Package, 
+  Users, 
+  FileText, 
+  TrendingUp, 
+  DollarSign, 
+  ShoppingCart, 
+  AlertTriangle, 
+  Calendar, 
+  Download, 
+  RefreshCw, 
+  Plus, 
+  CreditCard, 
+} from "lucide-react";
+import ExportButtons from "./ExportButtons";
+import { authFetch } from "@/lib/api";
 
 interface DashboardData {
-  products: number
-  clients: number
-  invoices: number
-  revenue: number
+  products: number;
+  clients: number;
+  invoices: number;
+  payments: number;
+  revenue: number;
 }
 
 const salesData = [
@@ -39,61 +41,71 @@ const salesData = [
   { month: "Avr", sales: 4500, invoices: 28, profit: 1350 },
   { month: "Mai", sales: 6000, invoices: 38, profit: 1800 },
   { month: "Jun", sales: 5500, invoices: 35, profit: 1650 },
-]
+];
 
 export default function Dashboard() {
-  const [data, setData] = useState<DashboardData>({ products: 0, clients: 0, invoices: 0, revenue: 0 })
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
+  const [data, setData] = useState<DashboardData>({
+    products: 0,
+    clients: 0,
+    invoices: 0,
+    payments: 0,
+    revenue: 0
+  });
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   const fetchData = async () => {
     try {
-      setRefreshing(true)
+      setRefreshing(true);
       
       // Récupérer les vraies données depuis l'API
-      const response = await authFetch('metrics')
+      const response = await authFetch('metrics');
       if (response.ok) {
-        const metrics = await response.json()
+        const metrics = await response.json();
         setData({
           products: parseInt(metrics.totals.total_products) || 0,
           clients: parseInt(metrics.totals.total_clients) || 0,
-          invoices: parseInt(metrics.totals.total_orders) || 0,
+          invoices: parseInt(metrics.totals.total_invoices) || 0,
+          payments: parseInt(metrics.totals.total_payments) || 0,
           revenue: parseFloat(metrics.totals.total_revenue) || 0,
-        })
+        });
       } else {
         // Afficher les détails de l'erreur
-        const errorText = await response.text()
-        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        const errorText = await response.text();
+        console.error(`API Error ${response.status}: ${response.url}`, errorText);
+        
         // Fallback en cas d'erreur API
         setData({
           products: 0,
           clients: 0,
           invoices: 0,
+          payments: 0,
           revenue: 0,
-        })
+        });
       }
     } catch (error) {
-      console.error("Erreur lors du chargement des données:", error)
+      console.error("Erreur lors du chargement des données:", error);
       // Fallback en cas d'erreur
       setData({
         products: 0,
         clients: 0,
         invoices: 0,
+        payments: 0,
         revenue: 0,
-      })
+      });
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      setLoading(false);
+      setRefreshing(false);
     }
-  }
+  };
 
   const handleRefresh = () => {
-    fetchData()
-  }
+    fetchData();
+  };
 
   if (loading) {
     return (
@@ -106,7 +118,7 @@ export default function Dashboard() {
           <p className="text-sm text-gray-600 dark:text-gray-300">Chargement du dashboard...</p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -124,11 +136,12 @@ export default function Dashboard() {
         <div className="flex space-x-3">
           <ExportButtons 
             data={[
-              { 
-                "Produits": data.products, 
-                "Clients": data.clients, 
-                "Factures": data.invoices, 
-                "Chiffre d'affaires": `${data.revenue} €` 
+              {
+                "Produits": data.products,
+                "Clients": data.clients,
+                "Factures": data.invoices,
+                "Paiements": data.payments,
+                "Chiffre d'affaires": `${data.revenue} €`
               }
             ]}
             filename="dashboard-metrics"
@@ -146,7 +159,7 @@ export default function Dashboard() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         <Card className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Produits</CardTitle>
@@ -200,6 +213,23 @@ export default function Dashboard() {
 
         <Card className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Paiements</CardTitle>
+            <div className="p-2 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg">
+              <CreditCard className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-gray-900 dark:text-white">{data.payments}</div>
+            <div className="flex items-center mt-2">
+              <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+              <p className="text-xs text-green-600 dark:text-green-400">+18% ce mois</p>
+            </div>
+            <Progress value={78} className="mt-3 h-2" />
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-gray-900 dark:text-white">Chiffre d'affaires</CardTitle>
             <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
               <DollarSign className="h-4 w-4 text-orange-600 dark:text-orange-400" />
@@ -221,10 +251,18 @@ export default function Dashboard() {
       {/* Tabs */}
       <Tabs defaultValue="sales" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:grid-cols-4 bg-gray-100 dark:bg-gray-800">
-          <TabsTrigger value="sales" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">Ventes</TabsTrigger>
-          <TabsTrigger value="stock" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">Stock</TabsTrigger>
-          <TabsTrigger value="categories" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">Catégories</TabsTrigger>
-          <TabsTrigger value="trends" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">Tendances</TabsTrigger>
+          <TabsTrigger value="sales" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">
+            Ventes
+          </TabsTrigger>
+          <TabsTrigger value="stock" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">
+            Stock
+          </TabsTrigger>
+          <TabsTrigger value="categories" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">
+            Catégories
+          </TabsTrigger>
+          <TabsTrigger value="trends" className="data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600">
+            Tendances
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="sales" className="space-y-6">
@@ -337,6 +375,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
             <div className="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
               <div className="w-2 h-2 rounded-full mt-2 bg-blue-500" />
               <div className="flex-1 min-w-0">
@@ -346,6 +385,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
             <div className="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
               <div className="w-2 h-2 rounded-full mt-2 bg-yellow-500" />
               <div className="flex-1 min-w-0">
@@ -355,6 +395,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
             <div className="flex items-start space-x-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
               <div className="w-2 h-2 rounded-full mt-2 bg-purple-500" />
               <div className="flex-1 min-w-0">
@@ -386,18 +427,21 @@ export default function Dashboard() {
               <Package className="h-6 w-6 text-blue-600" />
               <span className="text-sm text-gray-900 dark:text-white">Ajouter produit</span>
             </Button>
+
             <Button
               className="h-20 flex-col space-y-2 hover:bg-green-50 dark:hover:bg-green-900/20 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
             >
               <Users className="h-6 w-6 text-green-600" />
               <span className="text-sm text-gray-900 dark:text-white">Nouveau client</span>
             </Button>
+
             <Button
               className="h-20 flex-col space-y-2 hover:bg-purple-50 dark:hover:bg-purple-900/20 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
             >
               <FileText className="h-6 w-6 text-purple-600" />
               <span className="text-sm text-gray-900 dark:text-white">Créer facture</span>
             </Button>
+
             <Button
               className="h-20 flex-col space-y-2 hover:bg-orange-50 dark:hover:bg-orange-900/20 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
             >
@@ -408,5 +452,5 @@ export default function Dashboard() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

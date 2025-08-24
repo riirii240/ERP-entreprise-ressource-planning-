@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { createContext, useContext, useState, useEffect } from "react"
-import { authService } from "@/src/lib/auth"
+import { authService } from "@/lib/auth"
 
 interface User {
   id: number

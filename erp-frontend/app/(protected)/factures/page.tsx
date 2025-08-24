@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { FileText, Plus, ArrowLeft, Loader2 } from "lucide-react"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Order {
   id: number
@@ -68,6 +69,7 @@ export default function FacturesPage() {
         console.error(`API Error ${invoicesRes.status}: ${invoicesRes.url}`, errorText)
         throw new Error(`Erreur ${invoicesRes.status}: ${invoicesRes.statusText}`)
       }
+
       if (!ordersRes.ok) {
         const errorText = await ordersRes.text()
         console.error(`API Error ${ordersRes.status}: ${ordersRes.url}`, errorText)
@@ -94,7 +96,7 @@ export default function FacturesPage() {
     if (!newInvoice.order_id) {
       errors.order_id = "La commande est requise"
     }
-
+    
     setValidationErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -105,26 +107,26 @@ export default function FacturesPage() {
     if (!validateForm()) {
       return
     }
-
+    
     setIsSubmitting(true)
     try {
       const invoiceData = {
         order_id: parseInt(newInvoice.order_id),
         date_facture: newInvoice.date_facture
       }
-
+      
       const response = await authFetch('invoices', {
         method: 'POST',
         body: JSON.stringify(invoiceData),
       })
-
+      
       if (!response.ok) {
         const errorText = await response.text()
         console.error(`API Error ${response.status}: ${response.url}`, errorText)
         const errorData = await response.json()
         throw new Error(errorData.message || `Erreur ${response.status}`)
       }
-
+      
       // Reset form and close modal
       setNewInvoice({
         order_id: "",
@@ -211,6 +213,7 @@ export default function FacturesPage() {
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Factures</h1>
               </div>
             </div>
+            
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center space-x-2">
@@ -254,7 +257,6 @@ export default function FacturesPage() {
                       onChange={(e) => setNewInvoice({ ...newInvoice, date_facture: e.target.value })}
                     />
                   </div>
-
                   <div className="flex justify-end space-x-2 pt-4">
                     <Button type="button" variant="outline" onClick={resetForm}>
                       Réinitialiser
@@ -282,11 +284,30 @@ export default function FacturesPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des factures</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Gérez vos factures et suivez leur statut de paiement
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des factures</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Gérez vos factures et suivez leur statut de paiement
+            </p>
+          </div>
+          {invoices.length > 0 && (
+            <ExportButtons 
+              data={invoices.map(invoice => ({
+                "ID": invoice.id,
+                "Numéro": invoice.numero,
+                "Commande": invoice.order_id,
+                "Client": invoice.order.client.prenom ? `${invoice.order.client.prenom} ${invoice.order.client.nom}` : invoice.order.client.nom,
+                "Email client": invoice.order.client.email,
+                "Date facture": new Date(invoice.date_facture).toLocaleDateString(),
+                "Montant HT": `${parseFloat(invoice.montant_ht).toFixed(2)} €`,
+                "Montant TTC": `${parseFloat(invoice.montant_ttc).toFixed(2)} €`,
+                "Statut": invoice.statut,
+                "Date création": new Date(invoice.created_at).toLocaleDateString()
+              }))}
+              filename="factures"
+            />
+          )}
         </div>
 
         {/* Error Display */}

@@ -234,7 +234,6 @@ export default function AidePage() {
             <Button className="w-full">Démarrer le chat</Button>
           </CardContent>
         </Card>
-
         <Card className="glass-effect card-hover cursor-pointer">
           <CardContent className="p-6 text-center">
             <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
@@ -249,7 +248,6 @@ export default function AidePage() {
             </Button>
           </CardContent>
         </Card>
-
         <Card className="glass-effect card-hover cursor-pointer">
           <CardContent className="p-6 text-center">
             <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
@@ -259,7 +257,15 @@ export default function AidePage() {
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Envoyez-nous un email, nous répondons sous 24h
             </p>
-            <Button variant="outline" className="w-full bg-transparent">
+            <Button 
+              variant="outline" 
+              className="w-full bg-transparent"
+              onClick={() => {
+                const subject = encodeURIComponent("Support ERP Pro");
+                const body = encodeURIComponent("Bonjour,\n\nJ'ai besoin d'aide avec ERP Pro.\n\nCordialement,");
+                window.open(`mailto:support@erp-pro.com?subject=${subject}&body=${body}`, '_blank');
+              }}
+            >
               support@erp-pro.com
             </Button>
           </CardContent>
@@ -314,7 +320,9 @@ export default function AidePage() {
                           value={`${categoryIndex}-${index}`}
                           className="border rounded-lg px-4"
                         >
-                          <AccordionTrigger className="text-left hover:no-underline">{item.question}</AccordionTrigger>
+                          <AccordionTrigger className="text-left hover:no-underline">
+                            {item.question}
+                          </AccordionTrigger>
                           <AccordionContent className="text-gray-600 dark:text-gray-400 pb-4">
                             {item.answer}
                           </AccordionContent>
@@ -393,7 +401,6 @@ export default function AidePage() {
                 </Button>
               </CardContent>
             </Card>
-
             <Card className="glass-effect card-hover cursor-pointer">
               <CardContent className="p-6">
                 <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center mb-4">
@@ -408,14 +415,15 @@ export default function AidePage() {
                 </Button>
               </CardContent>
             </Card>
-
             <Card className="glass-effect card-hover cursor-pointer">
               <CardContent className="p-6">
                 <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center mb-4">
                   <Star className="h-6 w-6 text-purple-600 dark:text-purple-400" />
                 </div>
                 <h3 className="font-semibold mb-2">Bonnes pratiques</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Optimisez votre utilisation d'ERP Pro</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Optimisez votre utilisation d'ERP Pro
+                </p>
                 <Button variant="outline" size="sm" className="w-full bg-transparent">
                   Découvrir
                 </Button>
@@ -476,11 +484,24 @@ export default function AidePage() {
             Notre équipe support est là pour vous aider. Contactez-nous et nous vous répondrons rapidement.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button>
+            <Button 
+              onClick={() => {
+                const subject = encodeURIComponent("Support ERP Pro - Demande d'aide");
+                const body = encodeURIComponent("Bonjour,\n\nJ'ai besoin d'aide avec ERP Pro.\n\nDétails de ma demande :\n\nCordialement,");
+                window.open(`mailto:support@erp-pro.com?subject=${subject}&body=${body}`, '_blank');
+              }}
+            >
               <MessageCircle className="mr-2 h-4 w-4" />
               Contacter le support
             </Button>
-            <Button variant="outline">
+            <Button 
+              variant="outline"
+              onClick={() => {
+                const subject = encodeURIComponent("Support ERP Pro");
+                const body = encodeURIComponent("Bonjour,\n\nJ'ai une question concernant ERP Pro.\n\nCordialement,");
+                window.open(`mailto:support@erp-pro.com?subject=${subject}&body=${body}`, '_blank');
+              }}
+            >
               <Mail className="mr-2 h-4 w-4" />
               Envoyer un email
             </Button>

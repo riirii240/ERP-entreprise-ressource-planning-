@@ -14,15 +14,15 @@ import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/contexts/AuthContext"
 import { useTheme } from "@/contexts/ThemeContext"
 import { useNotification } from "@/contexts/NotificationContext"
-import { 
-  User, 
-  Building, 
-  Bell, 
-  Shield, 
-  Settings, 
-  Database, 
-  Download, 
-  Upload, 
+import {
+  User,
+  Building,
+  Bell,
+  Shield,
+  Settings,
+  Database,
+  Download,
+  Upload,
   Save,
   Globe,
   Clock,
@@ -121,22 +121,22 @@ export default function ParametresPage() {
         <div className="flex space-x-3">
           <ExportButtons 
             data={[
-              { 
-                "Nom": profileData.nom, 
-                "Email": profileData.email, 
-                "Téléphone": profileData.telephone, 
-                "Poste": profileData.poste 
+              {
+                "Nom": profileData.nom,
+                "Email": profileData.email,
+                "Téléphone": profileData.telephone,
+                "Poste": profileData.poste
               },
-              { 
-                "Entreprise": companyData.nom, 
-                "SIRET": companyData.siret, 
-                "Adresse": companyData.adresse, 
-                "Ville": companyData.ville, 
-                "Code postal": companyData.codePostal, 
-                "Pays": companyData.pays, 
-                "Téléphone": companyData.telephone, 
-                "Email": companyData.email, 
-                "Site web": companyData.siteWeb 
+              {
+                "Entreprise": companyData.nom,
+                "SIRET": companyData.siret,
+                "Adresse": companyData.adresse,
+                "Ville": companyData.ville,
+                "Code postal": companyData.codePostal,
+                "Pays": companyData.pays,
+                "Téléphone": companyData.telephone,
+                "Email": companyData.email,
+                "Site web": companyData.siteWeb
               }
             ]}
             filename="parametres"
@@ -200,7 +200,6 @@ export default function ParametresPage() {
                   <p className="text-sm text-gray-500">JPG, PNG ou GIF. Max 2MB.</p>
                 </div>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="nom">Nom complet</Label>
@@ -236,7 +235,6 @@ export default function ParametresPage() {
                   />
                 </div>
               </div>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveProfile}>
                   <Save className="mr-2 h-4 w-4" />
@@ -325,7 +323,6 @@ export default function ParametresPage() {
                   />
                 </div>
               </div>
-
               <div>
                 <Label htmlFor="siteWeb">Site web</Label>
                 <Input
@@ -334,7 +331,6 @@ export default function ParametresPage() {
                   onChange={(e) => setCompanyData({ ...companyData, siteWeb: e.target.value })}
                 />
               </div>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveCompany}>
                   <Save className="mr-2 h-4 w-4" />
@@ -367,7 +363,6 @@ export default function ParametresPage() {
                     onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, email: checked })}
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Notifications push</Label>
@@ -378,7 +373,6 @@ export default function ParametresPage() {
                     onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, push: checked })}
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Notifications SMS</Label>
@@ -389,7 +383,6 @@ export default function ParametresPage() {
                     onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, sms: checked })}
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Marketing</Label>
@@ -400,7 +393,6 @@ export default function ParametresPage() {
                     onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, marketing: checked })}
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Alertes de sécurité</Label>
@@ -411,7 +403,6 @@ export default function ParametresPage() {
                     onCheckedChange={(checked) => setNotificationSettings({ ...notificationSettings, security: checked })}
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div>
                     <Label>Mises à jour</Label>
@@ -423,7 +414,6 @@ export default function ParametresPage() {
                   />
                 </div>
               </div>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveNotifications}>
                   <Save className="mr-2 h-4 w-4" />
@@ -457,7 +447,6 @@ export default function ParametresPage() {
                   />
                 </div>
               </div>
-
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label htmlFor="sessionTimeout">Délai d'inactivité (minutes)</Label>
@@ -476,7 +465,6 @@ export default function ParametresPage() {
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label htmlFor="passwordExpiry">Expiration du mot de passe (jours)</Label>
                   <Select
@@ -495,9 +483,7 @@ export default function ParametresPage() {
                   </Select>
                 </div>
               </div>
-
               <Separator />
-
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Sessions actives</h3>
                 <div className="space-y-3">
@@ -521,7 +507,6 @@ export default function ParametresPage() {
                   </div>
                 </div>
               </div>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveSecurity}>
                   <Save className="mr-2 h-4 w-4" />
@@ -558,7 +543,6 @@ export default function ParametresPage() {
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label htmlFor="timezone">Fuseau horaire</Label>
                   <Select value={systemSettings.timezone} onValueChange={(value) => setSystemSettings({ ...systemSettings, timezone: value })}>
@@ -573,7 +557,6 @@ export default function ParametresPage() {
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label htmlFor="dateFormat">Format de date</Label>
                   <Select value={systemSettings.dateFormat} onValueChange={(value) => setSystemSettings({ ...systemSettings, dateFormat: value })}>
@@ -587,7 +570,6 @@ export default function ParametresPage() {
                     </SelectContent>
                   </Select>
                 </div>
-
                 <div>
                   <Label htmlFor="timeFormat">Format d'heure</Label>
                   <Select value={systemSettings.timeFormat} onValueChange={(value) => setSystemSettings({ ...systemSettings, timeFormat: value })}>
@@ -601,7 +583,6 @@ export default function ParametresPage() {
                   </Select>
                 </div>
               </div>
-
               <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <Palette className="h-5 w-5 text-purple-600" />
@@ -615,7 +596,6 @@ export default function ParametresPage() {
                   {theme === "light" ? "Sombre" : "Clair"}
                 </Button>
               </div>
-
               <div className="flex justify-end">
                 <Button onClick={handleSaveSystem}>
                   <Save className="mr-2 h-4 w-4" />
@@ -647,7 +627,6 @@ export default function ParametresPage() {
                     Vos données sont automatiquement sauvegardées toutes les heures.
                   </p>
                 </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="text-center p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
                     <div className="text-2xl font-bold text-green-600">24h</div>
@@ -662,7 +641,6 @@ export default function ParametresPage() {
                     <div className="text-sm text-gray-600 dark:text-gray-400">Taille totale</div>
                   </div>
                 </div>
-
                 <div className="space-y-3">
                   <Button variant="outline" className="w-full">
                     <Download className="mr-2 h-4 w-4" />

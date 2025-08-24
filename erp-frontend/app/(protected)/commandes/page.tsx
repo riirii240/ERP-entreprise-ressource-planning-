@@ -2,14 +2,15 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Package, Plus, ArrowLeft, Loader2, Trash2 } from "lucide-react"
+import { Package, Plus, ArrowLeft, Loader2, Trash2, Edit } from "lucide-react"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Client {
   id: number
@@ -30,6 +31,12 @@ interface OrderItem {
   product_id: number
   quantite: number
   prix_unitaire: number
+}
+
+interface OrderItemForm {
+  product_id: string
+  quantite: string
+  prix_unitaire: string
 }
 
 interface Order {
@@ -57,12 +64,14 @@ export default function CommandesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingOrder, setEditingOrder] = useState<Order | null>(null)
   const [newOrder, setNewOrder] = useState({
     client_id: "",
     date_commande: new Date().toISOString().split('T')[0],
     statut: "en_attente",
-    items: [{ product_id: "", quantite: "", prix_unitaire: "" }] as OrderItem[]
+    items: [{ product_id: "", quantite: "", prix_unitaire: "" }] as OrderItemForm[]
   })
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({})
   const router = useRouter()
@@ -87,11 +96,13 @@ export default function CommandesPage() {
         console.error(`API Error ${ordersRes.status}: ${ordersRes.url}`, errorText)
         throw new Error(`Erreur ${ordersRes.status}: ${ordersRes.statusText}`)
       }
+
       if (!clientsRes.ok) {
         const errorText = await clientsRes.text()
         console.error(`API Error ${clientsRes.status}: ${clientsRes.url}`, errorText)
         throw new Error(`Erreur ${clientsRes.status}: ${clientsRes.statusText}`)
       }
+
       if (!productsRes.ok) {
         const errorText = await productsRes.text()
         console.error(`API Error ${productsRes.status}: ${productsRes.url}`, errorText)
@@ -128,7 +139,7 @@ export default function CommandesPage() {
     }))
   }
 
-  const updateOrderItem = (index: number, field: keyof OrderItem, value: string) => {
+  const updateOrderItem = (index: number, field: keyof OrderItemForm, value: string) => {
     setNewOrder(prev => ({
       ...prev,
       items: prev.items.map((item, i) => 
@@ -143,6 +154,7 @@ export default function CommandesPage() {
     if (!newOrder.client_id) {
       errors.client_id = "Le client est requis"
     }
+
     if (newOrder.items.length === 0) {
       errors.items = "Au moins un article est requis"
     }
@@ -214,6 +226,96 @@ export default function CommandesPage() {
     }
   }
 
+  const handleEditOrder = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!editingOrder || !validateForm()) {
+      return
+    }
+
+    setIsSubmitting(true)
+    try {
+      const orderData = {
+        client_id: parseInt(newOrder.client_id),
+        date_commande: newOrder.date_commande,
+        statut: newOrder.statut,
+        items: newOrder.items.map(item => ({
+          product_id: parseInt(item.product_id),
+          quantite: parseInt(item.quantite),
+          prix_unitaire: parseFloat(item.prix_unitaire)
+        }))
+      }
+
+      const response = await authFetch(`orders/${editingOrder.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(orderData),
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        const errorData = await response.json()
+        throw new Error(errorData.message || `Erreur ${response.status}`)
+      }
+
+      // Reset form and close modal
+      setNewOrder({
+        client_id: "",
+        date_commande: new Date().toISOString().split('T')[0],
+        statut: "en_attente",
+        items: [{ product_id: "", quantite: "", prix_unitaire: "" }]
+      })
+      setValidationErrors({})
+      setEditingOrder(null)
+      setIsEditDialogOpen(false)
+      
+      // Reload orders
+      await loadData()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la modification de la commande")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDeleteOrder = async (orderId: number) => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer cette commande ?")) {
+      return
+    }
+
+    try {
+      const response = await authFetch(`orders/${orderId}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        throw new Error(`Erreur ${response.status}: ${response.statusText}`)
+      }
+
+      // Reload orders
+      await loadData()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la suppression de la commande")
+    }
+  }
+
+  const openEditDialog = (order: Order) => {
+    setEditingOrder(order)
+    setNewOrder({
+      client_id: order.client_id.toString(),
+      date_commande: order.date_commande,
+      statut: order.statut,
+      items: order.items.map(item => ({
+        product_id: item.product.id.toString(),
+        quantite: item.quantite.toString(),
+        prix_unitaire: item.prix_unitaire.toString()
+      }))
+    })
+    setIsEditDialogOpen(true)
+  }
+
   const resetForm = () => {
     setNewOrder({
       client_id: "",
@@ -251,6 +353,7 @@ export default function CommandesPage() {
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Commandes</h1>
               </div>
             </div>
+            
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="flex items-center space-x-2">
@@ -269,7 +372,7 @@ export default function CommandesPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="client_id">Client *</Label>
-                      <Select value={newOrder.client_id} onValueChange={(value) => setNewOrder({ ...newOrder, client_id: value })}>
+                      <Select value={newOrder.client_id} onValueChange={(value: string) => setNewOrder({ ...newOrder, client_id: value })}>
                         <SelectTrigger className={validationErrors.client_id ? "border-red-500" : ""}>
                           <SelectValue placeholder="Sélectionner un client" />
                         </SelectTrigger>
@@ -301,7 +404,7 @@ export default function CommandesPage() {
                     {newOrder.items.map((item, index) => (
                       <div key={index} className="flex items-center space-x-2 p-3 border rounded-lg">
                         <div className="flex-1">
-                          <Select value={item.product_id} onValueChange={(value) => updateOrderItem(index, 'product_id', value)}>
+                          <Select value={item.product_id} onValueChange={(value: string) => updateOrderItem(index, 'product_id', value)}>
                             <SelectTrigger className={validationErrors[`items.${index}.product_id`] ? "border-red-500" : ""}>
                               <SelectValue placeholder="Sélectionner un produit" />
                             </SelectTrigger>
@@ -351,7 +454,6 @@ export default function CommandesPage() {
                       Ajouter un article
                     </Button>
                   </div>
-
                   <div className="flex justify-end space-x-2 pt-4">
                     <Button type="button" variant="outline" onClick={resetForm}>
                       Réinitialiser
@@ -373,17 +475,194 @@ export default function CommandesPage() {
                 </form>
               </DialogContent>
             </Dialog>
+
+            {/* Edit Order Dialog */}
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Modifier la commande</DialogTitle>
+                  <DialogDescription>
+                    Modifiez les informations de la commande. Les champs marqués d'un * sont obligatoires.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEditOrder} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-client">Client *</Label>
+                      <Select value={newOrder.client_id} onValueChange={(value: string) => setNewOrder({ ...newOrder, client_id: value })}>
+                        <SelectTrigger className={validationErrors.client_id ? "border-red-500" : ""}>
+                          <SelectValue placeholder="Sélectionnez un client" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {clients.map((client) => (
+                            <SelectItem key={client.id} value={client.id.toString()}>
+                              {client.prenom ? `${client.prenom} ${client.nom}` : client.nom} - {client.email}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {validationErrors.client_id && (
+                        <p className="text-sm text-red-500">{validationErrors.client_id}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-date">Date de commande *</Label>
+                      <Input
+                        id="edit-date"
+                        type="date"
+                        value={newOrder.date_commande}
+                        onChange={(e) => setNewOrder({ ...newOrder, date_commande: e.target.value })}
+                        className={validationErrors.date_commande ? "border-red-500" : ""}
+                      />
+                      {validationErrors.date_commande && (
+                        <p className="text-sm text-red-500">{validationErrors.date_commande}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-statut">Statut *</Label>
+                    <Select value={newOrder.statut} onValueChange={(value: string) => setNewOrder({ ...newOrder, statut: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="en_attente">En attente</SelectItem>
+                        <SelectItem value="en_preparation">En préparation</SelectItem>
+                        <SelectItem value="livree">Livrée</SelectItem>
+                        <SelectItem value="annulee">Annulée</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <Label>Articles de la commande</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setNewOrder({
+                          ...newOrder,
+                          items: [...newOrder.items, { product_id: "", quantite: "", prix_unitaire: "" }]
+                        })}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter un article
+                      </Button>
+                    </div>
+                    {newOrder.items.map((item, index) => (
+                      <div key={index} className="grid grid-cols-3 gap-4 p-4 border rounded-lg">
+                        <div className="space-y-2">
+                          <Label>Produit *</Label>
+                          <Select value={item.product_id} onValueChange={(value: string) => {
+                            const updatedItems = [...newOrder.items]
+                            updatedItems[index].product_id = value
+                            setNewOrder({ ...newOrder, items: updatedItems })
+                          }}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Sélectionnez un produit" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {products.map((product) => (
+                                <SelectItem key={product.id} value={product.id.toString()}>
+                                  {product.name} - {product.sku}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Quantité *</Label>
+                          <Input
+                            type="number"
+                            min="1"
+                            value={item.quantite}
+                            onChange={(e) => {
+                              const updatedItems = [...newOrder.items]
+                              updatedItems[index].quantite = e.target.value
+                              setNewOrder({ ...newOrder, items: updatedItems })
+                            }}
+                            placeholder="Quantité"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Prix unitaire *</Label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            value={item.prix_unitaire}
+                            onChange={(e) => {
+                              const updatedItems = [...newOrder.items]
+                              updatedItems[index].prix_unitaire = e.target.value
+                              setNewOrder({ ...newOrder, items: updatedItems })
+                            }}
+                            placeholder="0.00"
+                          />
+                        </div>
+                        {newOrder.items.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="col-span-3 mt-2"
+                            onClick={() => {
+                              const updatedItems = newOrder.items.filter((_, i) => i !== index)
+                              setNewOrder({ ...newOrder, items: updatedItems })
+                            }}
+                          >
+                            Supprimer cet article
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                      Annuler
+                    </Button>
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Modification...
+                        </>
+                      ) : (
+                        "Modifier la commande"
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des commandes</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Gérez vos commandes et suivez leur statut
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des commandes</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Gérez vos commandes et suivez leur statut
+            </p>
+          </div>
+          {orders.length > 0 && (
+            <ExportButtons 
+              data={orders.map(order => ({
+                "ID": order.id,
+                "Client": order.client.prenom ? `${order.client.prenom} ${order.client.nom}` : order.client.nom,
+                "Email client": order.client.email,
+                "Date commande": new Date(order.date_commande).toLocaleDateString(),
+                "Statut": order.statut.replace('_', ' '),
+                "Total HT": `${parseFloat(order.total_ht).toFixed(2)} €`,
+                "Total TTC": `${parseFloat(order.total_ttc).toFixed(2)} €`,
+                "Nombre articles": order.items.length,
+                "Date création": new Date(order.created_at).toLocaleDateString()
+              }))}
+              filename="commandes"
+            />
+          )}
         </div>
 
         {/* Error Display */}
@@ -430,6 +709,7 @@ export default function CommandesPage() {
                       <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Total HT</th>
                       <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Total TTC</th>
                       <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Articles</th>
+                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -464,6 +744,25 @@ export default function CommandesPage() {
                         </td>
                         <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
                           {order.items.length} article(s)
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex space-x-2">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => openEditDialog(order)}
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="text-red-600 hover:text-red-700"
+                              onClick={() => handleDeleteOrder(order.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}

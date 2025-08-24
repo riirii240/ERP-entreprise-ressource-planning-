@@ -9,6 +9,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\MetricsController;
+use App\Http\Controllers\RapportsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,6 +41,9 @@ Route::middleware('jwt.auth')->group(function () {
     
     // Metrics route
     Route::get('/metrics', [MetricsController::class, 'index']);
+    
+    // Rapports route
+    Route::get('/rapports', [RapportsController::class, 'getRapports']);
 });
 
 // Public metrics route for testing (can be removed in production)

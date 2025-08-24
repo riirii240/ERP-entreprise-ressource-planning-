@@ -2,7 +2,7 @@
 
 import type React from "react"
 import { createContext, useContext } from "react"
-import { useToast } from "@/src/hooks/use-toast"
+import { useToast } from "@/hooks/use-toast"
 
 interface NotificationContextType {
   showSuccess: (message: string) => void

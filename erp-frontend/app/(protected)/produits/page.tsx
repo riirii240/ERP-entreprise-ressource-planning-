@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Package, Plus, ArrowLeft, Edit, Trash2, Loader2 } from "lucide-react"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Product {
   id: number
@@ -30,7 +31,9 @@ export default function ProduitsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [newProduct, setNewProduct] = useState({
     name: "",
     sku: "",
@@ -81,7 +84,6 @@ export default function ProduitsPage() {
     if (!newProduct.quantity || parseInt(newProduct.quantity) < 0) {
       errors.quantity = "La quantité doit être positive"
     }
-
     setValidationErrors(errors)
     return Object.keys(errors).length === 0
   }
@@ -92,7 +94,6 @@ export default function ProduitsPage() {
     if (!validateForm()) {
       return
     }
-
     setIsSubmitting(true)
     try {
       const productData = {
@@ -104,19 +105,16 @@ export default function ProduitsPage() {
         description: newProduct.description.trim() || undefined,
         active: newProduct.active
       }
-
       const response = await authFetch('products', {
         method: 'POST',
         body: JSON.stringify(productData),
       })
-
       if (!response.ok) {
         const errorText = await response.text()
         console.error(`API Error ${response.status}: ${response.url}`, errorText)
         const errorData = await response.json()
         throw new Error(errorData.message || `Erreur ${response.status}`)
       }
-
       // Reset form and close modal
       setNewProduct({
         name: "",
@@ -137,6 +135,90 @@ export default function ProduitsPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const handleEditProduct = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!editingProduct || !validateForm()) {
+      return
+    }
+    setIsSubmitting(true)
+    try {
+      const productData = {
+        name: newProduct.name.trim(),
+        sku: newProduct.sku.trim(),
+        price: parseFloat(newProduct.price),
+        quantity: parseInt(newProduct.quantity),
+        category: newProduct.category.trim() || undefined,
+        description: newProduct.description.trim() || undefined,
+        active: newProduct.active
+      }
+      const response = await authFetch(`products/${editingProduct.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(productData),
+      })
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        const errorData = await response.json()
+        throw new Error(errorData.message || `Erreur ${response.status}`)
+      }
+      // Reset form and close modal
+      setNewProduct({
+        name: "",
+        sku: "",
+        price: "",
+        quantity: "",
+        category: "",
+        description: "",
+        active: true
+      })
+      setValidationErrors({})
+      setEditingProduct(null)
+      setIsEditDialogOpen(false)
+      
+      // Reload products
+      await loadProducts()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la modification du produit")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleDeleteProduct = async (productId: number) => {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer ce produit ?")) {
+      return
+    }
+    try {
+      const response = await authFetch(`products/${productId}`, {
+        method: 'DELETE',
+      })
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error(`API Error ${response.status}: ${response.url}`, errorText)
+        throw new Error(`Erreur ${response.status}: ${response.statusText}`)
+      }
+      // Reload products
+      await loadProducts()
+    } catch (error: any) {
+      setError(error.message || "Erreur lors de la suppression du produit")
+    }
+  }
+
+  const openEditDialog = (product: Product) => {
+    setEditingProduct(product)
+    setNewProduct({
+      name: product.name,
+      sku: product.sku,
+      price: product.price,
+      quantity: product.quantity.toString(),
+      category: product.category || "",
+      description: product.description || "",
+      active: product.active
+    })
+    setIsEditDialogOpen(true)
   }
 
   const resetForm = () => {
@@ -296,17 +378,144 @@ export default function ProduitsPage() {
                 </form>
               </DialogContent>
             </Dialog>
+            {/* Edit Product Dialog */}
+            <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Modifier le produit</DialogTitle>
+                  <DialogDescription>
+                    Modifiez les informations du produit. Les champs marqués d'un * sont obligatoires.
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEditProduct} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-name">Nom *</Label>
+                      <Input
+                        id="edit-name"
+                        value={newProduct.name}
+                        onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
+                        className={validationErrors.name ? "border-red-500" : ""}
+                      />
+                      {validationErrors.name && (
+                        <p className="text-sm text-red-500">{validationErrors.name}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-sku">SKU *</Label>
+                      <Input
+                        id="edit-sku"
+                        value={newProduct.sku}
+                        onChange={(e) => setNewProduct({ ...newProduct, sku: e.target.value })}
+                        className={validationErrors.sku ? "border-red-500" : ""}
+                      />
+                      {validationErrors.sku && (
+                        <p className="text-sm text-red-500">{validationErrors.sku}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-price">Prix *</Label>
+                      <Input
+                        id="edit-price"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={newProduct.price}
+                        onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })}
+                        className={validationErrors.price ? "border-red-500" : ""}
+                      />
+                      {validationErrors.price && (
+                        <p className="text-sm text-red-500">{validationErrors.price}</p>
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="edit-quantity">Quantité *</Label>
+                      <Input
+                        id="edit-quantity"
+                        type="number"
+                        min="0"
+                        value={newProduct.quantity}
+                        onChange={(e) => setNewProduct({ ...newProduct, quantity: e.target.value })}
+                        className={validationErrors.quantity ? "border-red-500" : ""}
+                      />
+                      {validationErrors.quantity && (
+                        <p className="text-sm text-red-500">{validationErrors.quantity}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-category">Catégorie</Label>
+                    <Input
+                      id="edit-category"
+                      value={newProduct.category}
+                      onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-description">Description</Label>
+                    <Textarea
+                      id="edit-description"
+                      value={newProduct.description}
+                      onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
+                    />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="edit-active"
+                      checked={newProduct.active}
+                      onCheckedChange={(checked) => setNewProduct({ ...newProduct, active: checked })}
+                    />
+                    <Label htmlFor="edit-active">Produit actif</Label>
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+                      Annuler
+                    </Button>
+                    <Button type="submit" disabled={isSubmitting}>
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Modification...
+                        </>
+                      ) : (
+                        "Modifier le produit"
+                      )}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des produits</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Gérez votre inventaire et votre catalogue de produits
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des produits</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Gérez votre inventaire et votre catalogue de produits
+            </p>
+          </div>
+          {products.length > 0 && (
+            <ExportButtons 
+              data={products.map(product => ({
+                "ID": product.id,
+                "Nom": product.name,
+                "SKU": product.sku,
+                "Prix": `${parseFloat(product.price).toFixed(2)} €`,
+                "Stock": product.quantity,
+                "Catégorie": product.category || "",
+                "Description": product.description || "",
+                "Statut": product.active ? "Actif" : "Inactif",
+                "Date création": new Date(product.created_at).toLocaleDateString()
+              }))}
+              filename="produits"
+            />
+          )}
         </div>
 
         {/* Error Display */}
@@ -378,7 +587,7 @@ export default function ProduitsPage() {
                         </td>
                         <td className="py-3 px-4">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            product.active 
+                            product.active
                               ? "bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-200"
                               : "bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-200"
                           }`}>
@@ -387,10 +596,19 @@ export default function ProduitsPage() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex space-x-2">
-                            <Button variant="outline" size="sm">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => openEditDialog(product)}
+                            >
                               <Edit className="h-4 w-4" />
                             </Button>
-                            <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              className="text-red-600 hover:text-red-700"
+                              onClick={() => handleDeleteProduct(product.id)}
+                            >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>

@@ -1,28 +1,37 @@
 # Dependencies
 node_modules/
 vendor/
-composer.lock
-package-lock.json
-yarn.lock
 
 # Environment files
 .env
 .env.local
-.env.production
-.env.staging
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
 
 # Build outputs
-dist/
-build/
 .next/
 out/
+build/
+dist/
+public/build/
+
+# Cache
+.cache/
+.parcel-cache/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
 
 # Logs
+logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-storage/logs/*.log
+pnpm-debug.log*
+lerna-debug.log*
 
 # Runtime data
 pids
@@ -30,64 +39,12 @@ pids
 *.seed
 *.pid.lock
 
-# Coverage directory used by tools like istanbul
+# Coverage directory
 coverage/
 *.lcov
-
-# nyc test coverage
 .nyc_output
 
-# Dependency directories
-jspm_packages/
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Microbundle cache
-.rpt2_cache/
-.rts2_cache_cjs/
-.rts2_cache_es/
-.rts2_cache_umd/
-
-# Optional REPL history
-.node_repl_history
-
-# Output of 'npm pack'
-*.tgz
-
-# Yarn Integrity file
-.yarn-integrity
-
-# dotenv environment variables file
-.env.test
-
-# parcel-bundler cache (https://parceljs.org/)
-.cache
-.parcel-cache
-
-# Next.js build output
-.next
-
-# Nuxt.js build / generate output
-.nuxt
-dist
-
-# Gatsby files
-.cache/
-public
-
-# Storybook build outputs
-.out
-.storybook-out
-
-# Temporary folders
-tmp/
-temp/
-
-# Editor directories and files
+# IDE files
 .vscode/
 .idea/
 *.swp
@@ -103,55 +60,52 @@ temp/
 ehthumbs.db
 Thumbs.db
 
-# Laravel specific
-bootstrap/cache/
-storage/framework/cache/
-storage/framework/sessions/
-storage/framework/views/
-storage/app/public/
-storage/logs/
-.env
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
 
 # Database
 *.sqlite
 *.sqlite3
 *.db
 
-# Testing
-phpunit.xml
+# Laravel specific
+bootstrap/cache/
+storage/
+.env.backup
 .phpunit.result.cache
-coverage/
+Homestead.json
+Homestead.yaml
 
-# Composer
-composer.phar
+# Next.js specific
+.next/
+out/
+.vercel
 
-# Node modules (if any in root)
-node_modules/
+# TypeScript
+*.tsbuildinfo
+
+# Package managers
+package-lock.json
+yarn.lock
+composer.lock
 
 # Backup files
 *.bak
 *.backup
 *.old
 
-# Cache files
-*.cache
+# Test files
+test-results/
+coverage/
+.nyc_output/
 
-# Compiled files
-*.compiled
+# Documentation build
+docs/build/
+docs/_build/
 
-# Config files with sensitive data
-config/database.php
-config/app.php
-
-# Storage directories
-storage/app/private/
-storage/app/public/
-storage/framework/cache/
-storage/framework/sessions/
-storage/framework/views/
-storage/logs/
-
-# Laravel specific ignores
-bootstrap/cache/
-bootstrap/providers.php
-bootstrap/services.php
+# Local configuration
+config/local.php
+config/database.local.php

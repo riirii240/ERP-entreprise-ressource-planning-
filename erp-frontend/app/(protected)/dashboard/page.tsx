@@ -3,10 +3,20 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/contexts/AuthContext"
-import { authFetch } from "@/src/lib/api"
+import { authFetch } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, Package, BarChart3, Settings, LogOut, TrendingUp, DollarSign, ShoppingCart } from "lucide-react"
+import { Users, Package, BarChart3, Settings, LogOut, TrendingUp, DollarSign, ShoppingCart, FileText, CreditCard } from "lucide-react"
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer
+} from "recharts"
+import ExportButtons from "@/components/ExportButtons"
 
 interface Metrics {
   totals: {
@@ -14,10 +24,16 @@ interface Metrics {
     total_clients: number
     total_orders: number
     total_revenue: number
+    total_invoices: number
+    total_payments: number
   }
   revenueMonthly: Array<{
     month: string
     revenue: number
+  }>
+  profitsMonthly: Array<{
+    month: string
+    profit: number
   }>
   topProducts: Array<{
     id: number
@@ -80,6 +96,8 @@ export default function DashboardPage() {
         data.totals.total_clients = parseInt(data.totals.total_clients) || 0
         data.totals.total_orders = parseInt(data.totals.total_orders) || 0
         data.totals.total_revenue = parseFloat(data.totals.total_revenue) || 0
+        data.totals.total_invoices = parseInt(data.totals.total_invoices) || 0
+        data.totals.total_payments = parseInt(data.totals.total_payments) || 0
       }
       setMetrics(data)
     } catch (error: any) {
@@ -113,11 +131,38 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Main Content */}
       <main className="py-8 px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Tableau de bord</h2>
-          <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Gérez votre entreprise depuis un seul endroit
-          </p>
+        <div className="mb-8 flex justify-between items-start">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Tableau de bord</h2>
+            <p className="mt-2 text-gray-600 dark:text-gray-400">
+              Gérez votre entreprise depuis un seul endroit
+            </p>
+          </div>
+          {metrics && (
+            <ExportButtons 
+              data={[
+                {
+                  "Clients": metrics.totals.total_clients,
+                  "Produits": metrics.totals.total_products,
+                  "Commandes": metrics.totals.total_orders,
+                  "Factures": metrics.totals.total_invoices,
+                  "Paiements": metrics.totals.total_payments,
+                  "Revenus": `${metrics.totals.total_revenue.toFixed(2)} €`
+                },
+                ...(metrics.revenueMonthly || []).map(item => ({
+                  "Mois": item.month,
+                  "Ventes": `${item.revenue} €`,
+                  "Type": "Revenus"
+                })),
+                ...(metrics.profitsMonthly || []).map(item => ({
+                  "Mois": item.month,
+                  "Profits": `${item.profit} €`,
+                  "Type": "Profits"
+                }))
+              ]}
+              filename="dashboard-metrics"
+            />
+          )}
         </div>
 
         {/* Error Display */}
@@ -131,7 +176,7 @@ export default function DashboardPage() {
 
         {/* KPIs */}
         {metrics && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/clients")}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center space-x-2">
@@ -146,7 +191,6 @@ export default function DashboardPage() {
                 </p>
               </CardContent>
             </Card>
-
             <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/produits")}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center space-x-2">
@@ -161,7 +205,6 @@ export default function DashboardPage() {
                 </p>
               </CardContent>
             </Card>
-
             <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/commandes")}>
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center space-x-2">
@@ -176,7 +219,6 @@ export default function DashboardPage() {
                 </p>
               </CardContent>
             </Card>
-
             <Card className="hover:shadow-lg transition-shadow">
               <CardHeader className="pb-2">
                 <CardTitle className="text-lg flex items-center space-x-2">
@@ -193,13 +235,41 @@ export default function DashboardPage() {
                 </p>
               </CardContent>
             </Card>
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/factures")}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center space-x-2">
+                  <FileText className="h-5 w-5 text-orange-600" />
+                  <span>Factures</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-orange-600">{metrics.totals.total_invoices}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Total des factures
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/paiements")}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center space-x-2">
+                  <CreditCard className="h-5 w-5 text-indigo-600" />
+                  <span>Paiements</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-indigo-600">{metrics.totals.total_payments}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Total des paiements
+                </p>
+              </CardContent>
+            </Card>
           </div>
         )}
 
         {/* No Data Fallback */}
         {metrics && (!metrics.revenueMonthly || metrics.revenueMonthly.length === 0) && 
-         (!metrics.topProducts || metrics.topProducts.length === 0) && 
-         (!metrics.latestOrders || metrics.latestOrders.length === 0) && (
+          (!metrics.topProducts || metrics.topProducts.length === 0) && 
+          (!metrics.latestOrders || metrics.latestOrders.length === 0) && (
           <Card className="mb-8">
             <CardHeader>
               <CardTitle>Aucune donnée disponible</CardTitle>
@@ -215,41 +285,74 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* Monthly Revenue Chart */}
+        {/* Sales Evolution and Profits Charts */}
         {metrics && metrics.revenueMonthly && Array.isArray(metrics.revenueMonthly) && metrics.revenueMonthly.length > 0 && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-                <span>Évolution des revenus (12 derniers mois)</span>
-              </CardTitle>
-              <CardDescription>
-                Revenus mensuels des factures payées
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-64 flex items-end justify-between space-x-2">
-                {metrics.revenueMonthly.map((item, index) => {
-                  const maxRevenue = Math.max(...metrics.revenueMonthly.map(m => m.revenue))
-                  const height = maxRevenue > 0 ? (item.revenue / maxRevenue) * 100 : 0
-                  return (
-                    <div key={index} className="flex flex-col items-center space-y-2">
-                      <div 
-                        className="w-8 bg-gradient-to-t from-green-600 to-green-400 rounded-t"
-                        style={{ height: `${height}%` }}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Sales Evolution Chart */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <TrendingUp className="h-5 w-5 text-blue-600" />
+                  <span>Évolution des ventes</span>
+                </CardTitle>
+                <CardDescription>
+                  Ventes et factures par mois
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={metrics.revenueMonthly}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value) => [`${value} €`, 'Ventes']}
+                        labelFormatter={(label) => `Mois: ${label}`}
                       />
-                      <div className="text-xs text-gray-600 dark:text-gray-400 text-center">
-                        <div>{item.month}</div>
-                        <div className="font-medium">
-                          {typeof item.revenue === 'number' ? item.revenue.toFixed(0) : '0'} €
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </CardContent>
-          </Card>
+                      <Bar 
+                        dataKey="revenue" 
+                        fill="#3B82F6"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+            {/* Monthly Profits Chart */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <DollarSign className="h-5 w-5 text-green-600" />
+                  <span>$ Profits mensuels</span>
+                </CardTitle>
+                <CardDescription>
+                  Évolution de la rentabilité
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={metrics.profitsMonthly || metrics.revenueMonthly}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value) => [`${value} €`, 'Profits']}
+                        labelFormatter={(label) => `Mois: ${label}`}
+                      />
+                      <Bar 
+                        dataKey="profit" 
+                        fill="#10B981"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         )}
 
         {/* Top Products */}
@@ -352,7 +455,6 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/produits")}>
             <CardHeader className="pb-2">
               <CardTitle className="text-lg flex items-center space-x-2">
@@ -366,7 +468,6 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/commandes")}>
             <CardHeader className="pb-2">
               <CardTitle className="text-lg flex items-center space-x-2">
@@ -380,7 +481,6 @@ export default function DashboardPage() {
               </p>
             </CardContent>
           </Card>
-
           <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push("/factures")}>
             <CardHeader className="pb-2">
               <CardTitle className="text-lg flex items-center space-x-2">

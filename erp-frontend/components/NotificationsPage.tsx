@@ -1,12 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Switch } from "@/components/ui/switch"
 import { useNotification } from "@/contexts/NotificationContext"
+import { notificationService, Notification } from "@/lib/notificationService"
 import {
   Bell,
   Check,
@@ -25,103 +26,11 @@ import {
 } from "lucide-react"
 import ExportButtons from "./ExportButtons"
 
-interface Notification {
-  id: number
-  type: "info" | "success" | "warning" | "error"
-  title: string
-  message: string
-  timestamp: string
-  read: boolean
-  category: "system" | "orders" | "payments" | "users" | "products"
-  priority: "low" | "medium" | "high"
-  actionUrl?: string
-}
-
-const notificationsData: Notification[] = [
-  {
-    id: 1,
-    type: "warning",
-    title: "Stock faible",
-    message: "Le produit 'Ordinateur portable' a un stock de seulement 3 unités restantes.",
-    timestamp: "2024-01-28T10:30:00",
-    read: false,
-    category: "products",
-    priority: "high",
-    actionUrl: "/produits",
-  },
-  {
-    id: 2,
-    type: "success",
-    title: "Paiement reçu",
-    message: "Paiement de 1,250.00 € reçu pour la facture FAC-2024-001.",
-    timestamp: "2024-01-28T09:15:00",
-    read: false,
-    category: "payments",
-    priority: "medium",
-    actionUrl: "/paiements",
-  },
-  {
-    id: 3,
-    type: "info",
-    title: "Nouvelle commande",
-    message: "Commande CMD-2024-007 créée par Marie Dubois pour un montant de 450.00 €.",
-    timestamp: "2024-01-28T08:45:00",
-    read: true,
-    category: "orders",
-    priority: "medium",
-    actionUrl: "/commandes",
-  },
-  {
-    id: 4,
-    type: "error",
-    title: "Échec de paiement",
-    message: "Le paiement pour la facture FAC-2024-005 a échoué. Carte expirée.",
-    timestamp: "2024-01-27T16:20:00",
-    read: false,
-    category: "payments",
-    priority: "high",
-    actionUrl: "/paiements",
-  },
-  {
-    id: 5,
-    type: "info",
-    title: "Nouveau client",
-    message: "Un nouveau client 'Entreprise XYZ' s'est inscrit sur votre plateforme.",
-    timestamp: "2024-01-27T14:10:00",
-    read: true,
-    category: "users",
-    priority: "low",
-    actionUrl: "/clients",
-  },
-  {
-    id: 6,
-    type: "success",
-    title: "Sauvegarde terminée",
-    message: "La sauvegarde automatique de vos données a été effectuée avec succès.",
-    timestamp: "2024-01-27T02:00:00",
-    read: true,
-    category: "system",
-    priority: "low",
-  },
-  {
-    id: 7,
-    type: "warning",
-    title: "Facture en retard",
-    message: "La facture FAC-2024-003 est en retard de paiement depuis 5 jours.",
-    timestamp: "2024-01-26T12:00:00",
-    read: false,
-    category: "payments",
-    priority: "high",
-    actionUrl: "/factures",
-  },
-]
-
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>(notificationsData)
+  const [notifications, setNotifications] = useState<Notification[]>([])
   const [filter, setFilter] = useState<"all" | "unread" | "read">("all")
   const [categoryFilter, setCategoryFilter] = useState<string>("all")
   const { showSuccess } = useNotification()
-
   const [notificationSettings, setNotificationSettings] = useState({
     emailNotifications: true,
     pushNotifications: true,
@@ -131,28 +40,43 @@ export default function NotificationsPage() {
     systemNotifications: false,
   })
 
-  const markAsRead = (id: number) => {
-    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: true } : n)))
+  // Real-time notifications listener
+  useEffect(() => {
+    const handleNotificationsUpdate = (updatedNotifications: Notification[]) => {
+      setNotifications(updatedNotifications)
+    }
+
+    // Subscribe to real-time updates
+    notificationService.addListener(handleNotificationsUpdate)
+
+    // Cleanup on unmount
+    return () => {
+      notificationService.removeListener(handleNotificationsUpdate)
+    }
+  }, [])
+
+  const markAsRead = (id: string) => {
+    notificationService.markAsRead(id)
     showSuccess("Notification marquée comme lue")
   }
 
-  const markAsUnread = (id: number) => {
-    setNotifications(notifications.map((n) => (n.id === id ? { ...n, read: false } : n)))
+  const markAsUnread = (id: string) => {
+    notificationService.markAsUnread(id)
     showSuccess("Notification marquée comme non lue")
   }
 
-  const deleteNotification = (id: number) => {
-    setNotifications(notifications.filter((n) => n.id !== id))
+  const deleteNotification = (id: string) => {
+    notificationService.deleteNotification(id)
     showSuccess("Notification supprimée")
   }
 
   const markAllAsRead = () => {
-    setNotifications(notifications.map((n) => ({ ...n, read: true })))
+    notificationService.markAllAsRead()
     showSuccess("Toutes les notifications marquées comme lues")
   }
 
   const deleteAllRead = () => {
-    setNotifications(notifications.filter((n) => !n.read))
+    notificationService.deleteReadNotifications()
     showSuccess("Notifications lues supprimées")
   }
 
@@ -160,7 +84,7 @@ export default function NotificationsPage() {
     if (type === "success") return <CheckCircle className="h-5 w-5 text-green-500" />
     if (type === "error") return <XCircle className="h-5 w-5 text-red-500" />
     if (type === "warning") return <AlertTriangle className="h-5 w-5 text-yellow-500" />
-
+    
     switch (category) {
       case "orders":
         return <Package className="h-5 w-5 text-blue-500" />
@@ -181,6 +105,7 @@ export default function NotificationsPage() {
       medium: "default" as const,
       low: "secondary" as const,
     }
+    
     return (
       <Badge variant={variants[priority as keyof typeof variants]} className="text-xs">
         {priority === "high" ? "Haute" : priority === "medium" ? "Moyenne" : "Basse"}
@@ -195,7 +120,8 @@ export default function NotificationsPage() {
     return true
   })
 
-  const unreadCount = notifications.filter((n) => !n.read).length
+  const unreadCount = notificationService.getUnreadCount()
+  const stats = notificationService.getStats()
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -229,27 +155,25 @@ export default function NotificationsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="glass-effect">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">{notifications.length}</div>
+            <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Total</div>
           </CardContent>
         </Card>
         <Card className="glass-effect">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-red-600">{unreadCount}</div>
+            <div className="text-2xl font-bold text-red-600">{stats.unread}</div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Non lues</div>
           </CardContent>
         </Card>
         <Card className="glass-effect">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-yellow-600">
-              {notifications.filter((n) => n.priority === "high").length}
-            </div>
+            <div className="text-2xl font-bold text-yellow-600">{stats.highPriority}</div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Priorité haute</div>
           </CardContent>
         </Card>
         <Card className="glass-effect">
           <CardContent className="p-4 text-center">
-            <div className="text-2xl font-bold text-green-600">{notifications.filter((n) => n.read).length}</div>
+            <div className="text-2xl font-bold text-green-600">{stats.read}</div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Lues</div>
           </CardContent>
         </Card>
@@ -274,49 +198,53 @@ export default function NotificationsPage() {
             <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
                 <div className="flex space-x-2">
-                  <Button variant={filter === "all" ? "default" : "outline"} size="sm" onClick={() => setFilter("all")}>
+                  <Button 
+                    variant={filter === "all" ? "default" : "outline"} 
+                    size="sm" 
+                    onClick={() => setFilter("all")}
+                  >
                     Toutes
                   </Button>
-                  <Button
-                    variant={filter === "unread" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={filter === "unread" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setFilter("unread")}
                   >
                     Non lues ({unreadCount})
                   </Button>
-                  <Button
-                    variant={filter === "read" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={filter === "read" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setFilter("read")}
                   >
                     Lues
                   </Button>
                 </div>
                 <div className="flex space-x-2">
-                  <Button
-                    variant={categoryFilter === "all" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={categoryFilter === "all" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setCategoryFilter("all")}
                   >
                     Toutes catégories
                   </Button>
-                  <Button
-                    variant={categoryFilter === "orders" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={categoryFilter === "orders" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setCategoryFilter("orders")}
                   >
                     Commandes
                   </Button>
-                  <Button
-                    variant={categoryFilter === "payments" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={categoryFilter === "payments" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setCategoryFilter("payments")}
                   >
                     Paiements
                   </Button>
-                  <Button
-                    variant={categoryFilter === "products" ? "default" : "outline"}
-                    size="sm"
+                  <Button 
+                    variant={categoryFilter === "products" ? "default" : "outline"} 
+                    size="sm" 
                     onClick={() => setCategoryFilter("products")}
                   >
                     Produits
@@ -357,7 +285,9 @@ export default function NotificationsPage() {
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex items-start space-x-3 flex-1">
-                          <div className="mt-1">{getIcon(notification.type, notification.category)}</div>
+                          <div className="mt-1">
+                            {getIcon(notification.type, notification.category)}
+                          </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center space-x-2 mb-1">
                               <h3
@@ -370,7 +300,9 @@ export default function NotificationsPage() {
                                 {notification.title}
                               </h3>
                               {getPriorityBadge(notification.priority)}
-                              {!notification.read && <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />}
+                              {!notification.read && (
+                                <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0" />
+                              )}
                             </div>
                             <p
                               className={`text-sm ${
@@ -458,7 +390,6 @@ export default function NotificationsPage() {
                     }
                   />
                 </div>
-
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <div className="font-medium">Notifications push</div>
@@ -471,7 +402,6 @@ export default function NotificationsPage() {
                     }
                   />
                 </div>
-
                 <div className="border-t pt-4">
                   <h3 className="font-medium mb-4">Types de notifications</h3>
                   <div className="space-y-4">
@@ -487,7 +417,6 @@ export default function NotificationsPage() {
                         }
                       />
                     </div>
-
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <div className="font-medium">Paiements</div>
@@ -500,7 +429,6 @@ export default function NotificationsPage() {
                         }
                       />
                     </div>
-
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <div className="font-medium">Stock</div>
@@ -513,7 +441,6 @@ export default function NotificationsPage() {
                         }
                       />
                     </div>
-
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <div className="font-medium">Système</div>
@@ -529,7 +456,6 @@ export default function NotificationsPage() {
                   </div>
                 </div>
               </div>
-
               <div className="flex justify-end">
                 <Button>Sauvegarder les paramètres</Button>
               </div>

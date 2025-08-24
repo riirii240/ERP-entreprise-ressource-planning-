@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from "lucide-react"
-import { authService } from "@/src/lib/auth"
+import { authService } from "@/lib/auth"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("admin@erp.com")
@@ -31,7 +31,6 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsLoading(true)
-
     try {
       await authService.login({ email, password })
       showSuccess("Connexion réussie !")
@@ -116,7 +115,11 @@ export default function LoginPage() {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <Checkbox id="remember" checked={rememberMe} onCheckedChange={(checked) => setRememberMe(checked === true)} />
+                  <Checkbox 
+                    id="remember" 
+                    checked={rememberMe} 
+                    onCheckedChange={(checked) => setRememberMe(checked === true)} 
+                  />
                   <Label htmlFor="remember" className="text-sm text-gray-600 dark:text-gray-400">
                     Se souvenir de moi
                   </Label>
@@ -168,7 +171,6 @@ export default function LoginPage() {
                 </Link>
               </p>
             </div>
-
           </CardContent>
         </Card>
       </div>

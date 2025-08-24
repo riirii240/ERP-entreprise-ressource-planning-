@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 export default function TrendsAnalysis() {
   return (
@@ -20,5 +20,5 @@ export default function TrendsAnalysis() {
         <span className="text-sm text-green-600">4.8/5</span>
       </div>
     </div>
-  )
+  );
 }
