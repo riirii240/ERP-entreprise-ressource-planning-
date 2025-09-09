@@ -1,346 +1,263 @@
-# 🚀 ERP Pro - Système de Gestion d'Entreprise Complet
+# 🚀 ERP Admin System
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.2.4-black)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
-[![Laravel](https://img.shields.io/badge/Laravel-10.x-red)](https://laravel.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)](https://www.mysql.com/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+A comprehensive Enterprise Resource Planning (ERP) system built with **Laravel 10** backend and **Next.js 14** frontend, featuring a modern dashboard for managing clients, products, orders, invoices, and payments.
 
-## 📋 Table des Matières
+## ✨ Features
 
-- [🎯 Vue d'ensemble](#-vue-densemble)
-- [✨ Fonctionnalités](#-fonctionnalités)
-- [🏗️ Architecture](#️-architecture)
-- [🚀 Installation Rapide](#-installation-rapide)
-- [📱 Captures d'écran](#-captures-décran)
-- [🔔 Système de Notifications](#-système-de-notifications)
-- [📊 API Endpoints](#-api-endpoints)
-- [🛠️ Technologies](#️-technologies)
-- [📁 Structure du Projet](#-structure-du-projet)
-- [🤝 Contribution](#-contribution)
-- [📄 Licence](#-licence)
+### 🔐 Authentication & Security
+- JWT-based authentication system
+- Protected routes and middleware
+- User role management
+- Secure API endpoints
 
-## 🎯 Vue d'ensemble
+### 📊 Dashboard & Analytics
+- Real-time metrics and KPIs
+- Sales performance tracking
+- Inventory management
+- Financial overview
+- Trend analysis and charts
 
-**ERP Pro** est un système de gestion d'entreprise complet et moderne, développé avec **Next.js 15** et **Laravel 10**. Il offre une interface utilisateur intuitive et des fonctionnalités avancées pour gérer tous les aspects de votre entreprise.
+### 👥 Client Management
+- Client database with contact information
+- Client history and interactions
+- Search and filter capabilities
+- Export functionality
 
-### 🌟 Points Forts
+### 📦 Product Management
+- Product catalog with categories
+- Stock level monitoring
+- Price management
+- Product images and descriptions
 
-- **Interface moderne** avec design responsive
-- **Système de notifications en temps réel** 🔔
-- **Gestion complète** des produits, clients, commandes, factures
-- **Tableaux de bord** avec métriques en temps réel
-- **Système d'authentification** sécurisé avec JWT
-- **API RESTful** performante
-- **Base de données MySQL** optimisée
+### 🛒 Order Management
+- Order creation and tracking
+- Order status management
+- Order history
+- Invoice generation
 
-## ✨ Fonctionnalités
-
-### 📊 **Gestion des Produits**
-- Catalogue de produits complet
-- Gestion des stocks en temps réel
-- Alertes de stock faible automatiques
-- Images et descriptions détaillées
-- Catégorisation et filtres avancés
-
-### 👥 **Gestion des Clients**
-- Base de données clients complète
-- Historique des commandes
-- Informations de contact détaillées
-- Système de notes et commentaires
-- Segmentation des clients
-
-### 🛒 **Gestion des Commandes**
-- Création et suivi des commandes
-- Statuts en temps réel
-- Calcul automatique des totaux
-- Gestion des délais de livraison
-- Export des données
-
-### 📄 **Gestion des Factures**
-- Génération automatique des factures
-- Suivi des paiements
-- Alertes de factures en retard
-- Templates personnalisables
-- Intégration comptable
-
-### 💳 **Gestion des Paiements**
-- Suivi des transactions
-- Historique des paiements
-- Rapports de trésorerie
-- Intégration bancaire
-- Sécurisation des données
-
-### 📈 **Tableaux de Bord**
-- Métriques en temps réel
-- Graphiques interactifs
-- Analyses de performance
-- Rapports personnalisables
-- Export des données
-
-### 🔔 **Système de Notifications**
-- **Notifications en temps réel** toutes les 10 secondes
-- **Détection automatique** des événements système
-- **Alertes intelligentes** (stock faible, factures en retard)
-- **Interface moderne** avec compteurs dynamiques
-- **Gestion complète** des notifications
+### 💰 Financial Management
+- Invoice generation and management
+- Payment tracking
+- Financial reporting
+- Revenue analytics
 
 ## 🏗️ Architecture
 
-### **Frontend (Next.js 15)**
 ```
-erp-frontend/
-├── app/                    # App Router Next.js 15
-├── components/             # Composants React réutilisables
-├── contexts/               # Contextes React (Auth, Theme, Notifications)
-├── src/lib/                # Services et utilitaires
-├── styles/                 # Fichiers CSS et Tailwind
-└── public/                 # Assets statiques
+erp-admin/
+├── erp-backend/          # Laravel 10 API Backend
+│   ├── app/
+│   │   ├── Http/Controllers/  # API Controllers
+│   │   ├── Models/            # Eloquent Models
+│   │   └── Console/Commands/  # Artisan Commands
+│   ├── database/
+│   │   ├── migrations/        # Database Schema
+│   │   └── seeders/          # Sample Data
+│   └── routes/api.php         # API Routes
+└── erp-frontend/         # Next.js 14 Frontend
+    ├── app/               # App Router
+    ├── components/        # Reusable Components
+    ├── contexts/          # React Contexts
+    └── src/lib/           # Utilities & API
 ```
 
-### **Backend (Laravel 10)**
+## 🛠️ Tech Stack
+
+### Backend
+- **Laravel 10** - PHP Framework
+- **MySQL** - Database (configurable for SQLite)
+- **JWT** - Authentication
+- **Eloquent ORM** - Database operations
+- **Artisan** - Command line tools
+
+### Frontend
+- **Next.js 14** - React Framework
+- **TypeScript** - Type safety
+- **Tailwind CSS** - Styling
+- **Shadcn/ui** - UI Components
+- **React Context** - State management
+
+## 🚀 Quick Start
+
+### Prerequisites
+- PHP 8.1+
+- Composer
+- Node.js 18+
+- MySQL or SQLite
+- XAMPP (for Windows)
+
+### Backend Setup
+
+1. **Navigate to backend directory:**
+   ```bash
+   cd erp-backend
+   ```
+
+2. **Install PHP dependencies:**
+   ```bash
+   composer install
+   ```
+
+3. **Environment setup:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Database setup:**
+   ```bash
+   # For MySQL (recommended)
+   php artisan migrate --seed
+   
+   # Or use the provided batch files
+   setup-mysql.bat
+   ```
+
+5. **Start the server:**
+   ```bash
+   php artisan serve
+   ```
+
+### Frontend Setup
+
+1. **Navigate to frontend directory:**
+   ```bash
+   cd erp-frontend
+   ```
+
+2. **Install Node.js dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Environment setup:**
+   ```bash
+   cp env.local.example .env.local
+   ```
+
+4. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+
+### Quick Start Scripts
+
+For Windows users, use the provided batch files:
+
+```bash
+# Start both servers
+START-BOTH-SERVERS.bat
+
+# Start backend only
+START-ERP-MYSQL.bat
+
+# Start frontend only
+START-ERP-SIDEBAR.bat
+```
+
+## 📱 Available Pages
+
+- **Dashboard** - `/dashboard` - Main overview and metrics
+- **Clients** - `/clients` - Client management
+- **Products** - `/produits` - Product catalog
+- **Orders** - `/commandes` - Order management
+- **Invoices** - `/factures` - Invoice system
+- **Payments** - `/paiements` - Payment tracking
+- **Reports** - `/rapports` - Analytics and reports
+- **Settings** - `/parametres` - System configuration
+
+## 🔧 Configuration
+
+### Database Configuration
+The system supports both MySQL and SQLite:
+
+- **MySQL** (Recommended for production)
+- **SQLite** (Good for development/testing)
+
+### API Endpoints
+All API endpoints are prefixed with `/api` and include:
+- Authentication: `/api/auth/*`
+- Resources: `/api/products`, `/api/clients`, etc.
+- Metrics: `/api/metrics/*`
+
+## 📊 Sample Data
+
+The system comes with pre-configured sample data:
+- Sample products with categories
+- Demo clients
+- Sample orders and invoices
+- Test payments
+
+Run the seeders to populate your database:
+```bash
+php artisan db:seed
+```
+
+## 🧪 Testing
+
+### API Testing
+Use the provided test files:
+- `test_api.md` - General API testing
+- `test_jwt_api.md` - Authentication testing
+- `test_resources_api.md` - Resource endpoints testing
+
+### Frontend Testing
+```bash
+npm run test
+```
+
+## 📁 Project Structure
+
 ```
 erp-backend/
 ├── app/
-│   ├── Http/Controllers/   # Contrôleurs API
-│   ├── Models/             # Modèles Eloquent
-│   └── Providers/          # Fournisseurs de services
+│   ├── Http/Controllers/  # API Controllers
+│   ├── Models/            # Database Models
+│   └── Console/Commands/  # Artisan Commands
 ├── database/
-│   ├── migrations/         # Migrations de base de données
-│   └── seeders/            # Données de test
-└── routes/api.php          # Routes API
+│   ├── migrations/        # Database Schema
+│   └── seeders/          # Data Seeders
+├── routes/                # API Routes
+└── config/                # Configuration Files
+
+erp-frontend/
+├── app/                   # Next.js App Router
+├── components/            # React Components
+├── contexts/              # React Contexts
+├── src/lib/               # Utilities & API
+└── public/                # Static Assets
 ```
 
-## 🚀 Installation Rapide
+## 🤝 Contributing
 
-### **Prérequis**
-- Node.js 18+ 
-- PHP 8.1+
-- MySQL 8.0+
-- Composer
-- Git
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
-### **1. Cloner le Repository**
-```bash
-git clone https://github.com/votre-username/erp-pro.git
-cd erp-pro
-```
+## 📝 License
 
-### **2. Frontend (Next.js)**
-```bash
-cd erp-frontend
-npm install
-npm run dev
-```
-🌐 **Frontend** : `http://localhost:3000`
+This project is open source and available under the [MIT License](LICENSE).
 
-### **3. Backend (Laravel)**
-```bash
-cd erp-backend
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan serve
-```
-🔌 **API** : `http://localhost:8000`
+## 🆘 Support
 
-### **4. Configuration Base de Données**
-```bash
-# Créer la base de données MySQL
-mysql -u root -p
-CREATE DATABASE erp_pro;
-exit
+If you encounter any issues:
 
-# Configurer .env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=erp_pro
-DB_USERNAME=root
-DB_PASSWORD=votre_mot_de_passe
-```
+1. Check the troubleshooting guides in the project
+2. Review the error logs
+3. Check the `DIAGNOSTIC-ERREUR.md` file
+4. Open an issue on GitHub
 
-## 📱 Captures d'écran
+## 🎯 Roadmap
 
-### **Dashboard Principal**
-![Dashboard](https://via.placeholder.com/800x400/2563eb/ffffff?text=Dashboard+ERP+Pro)
-
-### **Gestion des Produits**
-![Produits](https://via.placeholder.com/800x400/059669/ffffff?text=Gestion+des+Produits)
-
-### **Système de Notifications**
-![Notifications](https://via.placeholder.com/800x400/dc2626/ffffff?text=Système+de+Notifications)
-
-## 🔔 Système de Notifications
-
-### **Fonctionnalités Avancées**
-- **Surveillance automatique** toutes les 10 secondes
-- **Détection intelligente** des événements système
-- **Notifications contextuelles** avec actions directes
-- **Priorisation automatique** (Haute, Moyenne, Basse)
-- **Interface temps réel** sans rechargement
-
-### **Types de Notifications**
-- 🛒 **Nouvelles commandes**
-- 💳 **Paiements reçus**
-- 📦 **Stock faible**
-- 📄 **Factures en retard**
-- 👤 **Nouveaux clients**
-- ⚙️ **Mises à jour système**
-
-## 📊 API Endpoints
-
-### **Authentification**
-```
-POST   /api/auth/login
-POST   /api/auth/register
-POST   /api/auth/logout
-GET    /api/auth/user
-```
-
-### **Produits**
-```
-GET    /api/products
-POST   /api/products
-GET    /api/products/{id}
-PUT    /api/products/{id}
-DELETE /api/products/{id}
-```
-
-### **Clients**
-```
-GET    /api/clients
-POST   /api/clients
-GET    /api/clients/{id}
-PUT    /api/clients/{id}
-DELETE /api/clients/{id}
-```
-
-### **Commandes**
-```
-GET    /api/orders
-POST   /api/orders
-GET    /api/orders/{id}
-PUT    /api/orders/{id}
-DELETE /api/orders/{id}
-```
-
-### **Factures**
-```
-GET    /api/invoices
-POST   /api/invoices
-GET    /api/invoices/{id}
-PUT    /api/invoices/{id}
-DELETE /api/invoices/{id}
-```
-
-### **Paiements**
-```
-GET    /api/payments
-POST   /api/payments
-GET    /api/payments/{id}
-PUT    /api/payments/{id}
-DELETE /api/payments/{id}
-```
-
-## 🛠️ Technologies
-
-### **Frontend**
-- **Next.js 15** - Framework React moderne
-- **TypeScript** - Typage statique
-- **Tailwind CSS** - Framework CSS utilitaire
-- **React Hooks** - Gestion d'état moderne
-- **Lucide Icons** - Icônes vectorielles
-
-### **Backend**
-- **Laravel 10** - Framework PHP moderne
-- **MySQL** - Base de données relationnelle
-- **Eloquent ORM** - Gestion des données
-- **JWT** - Authentification sécurisée
-- **API Resources** - Transformation des données
-
-### **Outils de Développement**
-- **ESLint** - Linting du code
-- **Prettier** - Formatage automatique
-- **Git** - Contrôle de version
-- **Composer** - Gestion des dépendances PHP
-- **npm** - Gestion des dépendances Node.js
-
-## 📁 Structure du Projet
-
-```
-erp-pro/
-├── erp-frontend/           # Application Next.js
-│   ├── app/                # Pages et routes
-│   ├── components/         # Composants React
-│   ├── contexts/           # Contextes React
-│   ├── src/lib/            # Services et utilitaires
-│   ├── styles/             # Fichiers CSS
-│   └── public/             # Assets statiques
-├── erp-backend/            # API Laravel
-│   ├── app/                # Logique métier
-│   ├── database/           # Migrations et seeders
-│   ├── routes/             # Définition des routes
-│   └── config/             # Configuration
-├── docs/                   # Documentation
-├── scripts/                # Scripts d'installation
-└── README.md               # Ce fichier
-```
-
-## 🤝 Contribution
-
-Nous accueillons toutes les contributions ! Voici comment participer :
-
-### **1. Fork le projet**
-### **2. Créer une branche feature**
-```bash
-git checkout -b feature/AmazingFeature
-```
-### **3. Commiter les changements**
-```bash
-git commit -m 'Add some AmazingFeature'
-```
-### **4. Pousser vers la branche**
-```bash
-git push origin feature/AmazingFeature
-```
-### **5. Ouvrir une Pull Request**
-
-### **Directives de Contribution**
-- Respecter les standards de code
-- Ajouter des tests pour les nouvelles fonctionnalités
-- Mettre à jour la documentation
-- Suivre les conventions de commit
-
-## 📄 Licence
-
-Ce projet est sous licence **MIT**. Voir le fichier `LICENSE` pour plus de détails.
-
-## 🙏 Remerciements
-
-- **Next.js Team** pour le framework exceptionnel
-- **Laravel Team** pour l'écosystème PHP moderne
-- **Tailwind CSS** pour le framework CSS utilitaire
-- **Tous les contributeurs** qui participent au projet
-
-## 📞 Support
-
-- **Email** : support@erp-pro.com
-- **Documentation** : [docs.erp-pro.com](https://docs.erp-pro.com)
-- **Issues** : [GitHub Issues](https://github.com/votre-username/erp-pro/issues)
-- **Discussions** : [GitHub Discussions](https://github.com/votre-username/erp-pro/discussions)
+- [ ] Multi-language support
+- [ ] Advanced reporting
+- [ ] Mobile app
+- [ ] API rate limiting
+- [ ] Advanced user roles
+- [ ] Integration with external services
 
 ---
 
-<div align="center">
-
-**⭐ Si ce projet vous plaît, n'oubliez pas de le star sur GitHub ! ⭐**
-
-**ERP Pro** - Gestion d'entreprise moderne et efficace
-
-[![GitHub stars](https://img.shields.io/github/stars/votre-username/erp-pro?style=social)](https://github.com/votre-username/erp-pro)
-[![GitHub forks](https://img.shields.io/github/forks/votre-username/erp-pro?style=social)](https://github.com/votre-username/erp-pro)
-[![GitHub issues](https://img.shields.io/github/issues/votre-username/erp-pro)](https://github.com/votre-username/erp-pro)
-
-</div>
+**Built with ❤️ using Laravel and Next.js**

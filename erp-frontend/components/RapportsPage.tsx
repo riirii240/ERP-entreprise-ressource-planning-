@@ -163,171 +163,219 @@ export default function RapportsPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
-        <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
-            Rapports & Analytics
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
-            Analysez vos performances et tendances • Données en temps réel
-          </p>
-        </div>
-        <div className="flex space-x-3">
-          <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-            <SelectTrigger className="w-48 bg-transparent">
-              <Calendar className="mr-2 h-4 w-4" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="7days">7 derniers jours</SelectItem>
-              <SelectItem value="30days">30 derniers jours</SelectItem>
-              <SelectItem value="3months">3 derniers mois</SelectItem>
-              <SelectItem value="12months">12 derniers mois</SelectItem>
-              <SelectItem value="custom">Période personnalisée</SelectItem>
-            </SelectContent>
-          </Select>
-          <ExportButtons 
-            data={[
-              { 
-                "Période": selectedPeriod, 
-                "Chiffre d'affaires": kpis.revenue.formatted, 
-                "Commandes": kpis.orders.value, 
-                "Nouveaux clients": kpis.newClients.value, 
-                "Taux de conversion": kpis.conversionRate.formatted 
-              },
-              {
-                "Objectifs mensuels": "Progression",
-                "Chiffre d'affaires": `${monthlyObjectives.revenue.percentage}% (${monthlyObjectives.revenue.formattedCurrent} / ${monthlyObjectives.revenue.formattedTarget})`,
-                "Nouveaux clients": `${monthlyObjectives.newClients.percentage}% (${monthlyObjectives.newClients.formattedCurrent} / ${monthlyObjectives.newClients.formattedTarget})`,
-                "Commandes": `${monthlyObjectives.orders.percentage}% (${monthlyObjectives.orders.formattedCurrent} / ${monthlyObjectives.orders.formattedTarget})`
-              },
-              ...salesByMonth,
-              ...productCategories,
-              ...topProducts,
-              ...clientsData
-            ]}
-            filename="rapports-analytics"
-          />
+      <div className="bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 rounded-2xl p-8 shadow-lg border border-slate-200 dark:border-slate-700">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+          <div className="flex items-center space-x-4">
+            <div className="h-16 w-16 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-xl">
+              <svg className="h-8 w-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 3v18h18"/>
+                <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-700 dark:from-white dark:via-blue-200 dark:to-indigo-300 bg-clip-text text-transparent">
+                Rapports & Analytics
+              </h1>
+
+            </div>
+          </div>
+                  <div className="flex space-x-3">
+            <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
+              <SelectTrigger className="w-48 bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 shadow-lg">
+                <Calendar className="mr-2 h-4 w-4" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7days">7 derniers jours</SelectItem>
+                <SelectItem value="30days">30 derniers jours</SelectItem>
+                <SelectItem value="3months">3 derniers mois</SelectItem>
+                <SelectItem value="12months">12 derniers mois</SelectItem>
+                <SelectItem value="custom">Période personnalisée</SelectItem>
+              </SelectContent>
+            </Select>
+            <ExportButtons 
+              data={[
+                { 
+                  "Période": selectedPeriod, 
+                  "Chiffre d'affaires": kpis.revenue.formatted, 
+                  "Commandes": kpis.orders.value, 
+                  "Nouveaux clients": kpis.newClients.value, 
+                  "Taux de conversion": kpis.conversionRate.formatted 
+                },
+                {
+                  "Objectifs mensuels": "Progression",
+                  "Chiffre d'affaires": `${monthlyObjectives.revenue.percentage}% (${monthlyObjectives.revenue.formattedCurrent} / ${monthlyObjectives.revenue.formattedTarget})`,
+                  "Nouveaux clients": `${monthlyObjectives.newClients.percentage}% (${monthlyObjectives.newClients.formattedCurrent} / ${monthlyObjectives.newClients.formattedTarget})`,
+                  "Commandes": `${monthlyObjectives.orders.percentage}% (${monthlyObjectives.orders.formattedCurrent} / ${monthlyObjectives.orders.formattedTarget})`
+                },
+                ...salesByMonth,
+                ...productCategories,
+                ...topProducts,
+                ...clientsData
+              ]}
+              filename="rapports-analytics"
+            />
+          </div>
         </div>
       </div>
 
       {/* KPI Summary */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="glass-effect card-hover">
+        <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 border-blue-200 dark:border-blue-700 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Chiffre d'affaires</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Chiffre d'affaires</p>
+                <p className="text-3xl font-bold text-blue-900 dark:text-blue-100">
                   {dataLoading ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-blue-400" />
                   ) : (
                     kpis.revenue.formatted
                   )}
                 </p>
                 <div className="flex items-center mt-2">
                   {kpis.revenue.growth >= 0 ? (
-                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                    <svg className="h-4 w-4 text-green-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/>
+                      <polyline points="16,7 22,7 22,13"/>
+                    </svg>
                   ) : (
-                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                    <svg className="h-4 w-4 text-red-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,17 13.5,8.5 8.5,13.5 2,7"/>
+                      <polyline points="16,17 22,17 22,11"/>
+                    </svg>
                   )}
                   <span className={`text-sm ${kpis.revenue.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {kpis.revenue.growth >= 0 ? '+' : ''}{kpis.revenue.growth}%
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-xl">
-                <DollarSign className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+              <div className="h-12 w-12 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center shadow-lg">
+                <svg className="h-6 w-6 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-effect card-hover">
+        <Card className="bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30 border-emerald-200 dark:border-emerald-700 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Commandes</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Commandes</p>
+                <p className="text-3xl font-bold text-emerald-900 dark:text-emerald-100">
                   {dataLoading ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
                   ) : (
                     kpis.orders.formatted
                   )}
                 </p>
                 <div className="flex items-center mt-2">
                   {kpis.orders.growth >= 0 ? (
-                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                    <svg className="h-4 w-4 text-green-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/>
+                      <polyline points="16,7 22,7 22,13"/>
+                    </svg>
                   ) : (
-                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                    <svg className="h-4 w-4 text-red-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,17 13.5,8.5 8.5,13.5 2,7"/>
+                      <polyline points="16,17 22,17 22,11"/>
+                    </svg>
                   )}
                   <span className={`text-sm ${kpis.orders.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {kpis.orders.growth >= 0 ? '+' : ''}{kpis.orders.growth}%
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-xl">
-                <FileText className="h-6 w-6 text-green-600 dark:text-green-400" />
+              <div className="h-12 w-12 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center shadow-lg">
+                <svg className="h-6 w-6 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14,2 14,8 20,8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                  <polyline points="10,9 9,9 8,9"/>
+                </svg>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-effect card-hover">
+        <Card className="bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 border-purple-200 dark:border-purple-700 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Nouveaux clients</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Nouveaux clients</p>
+                <p className="text-3xl font-bold text-purple-900 dark:text-purple-100">
                   {dataLoading ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-purple-400" />
                   ) : (
                     kpis.newClients.formatted
                   )}
                 </p>
                 <div className="flex items-center mt-2">
                   {kpis.newClients.growth >= 0 ? (
-                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                    <svg className="h-4 w-4 text-green-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/>
+                      <polyline points="16,7 22,7 22,13"/>
+                    </svg>
                   ) : (
-                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                    <svg className="h-4 w-4 text-red-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,17 13.5,8.5 8.5,13.5 2,7"/>
+                      <polyline points="16,17 22,17 22,11"/>
+                    </svg>
                   )}
                   <span className={`text-sm ${kpis.newClients.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {kpis.newClients.growth >= 0 ? '+' : ''}{kpis.newClients.growth}%
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-purple-100 dark:bg-purple-900/20 rounded-xl">
-                <Users className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+              <div className="h-12 w-12 bg-purple-100 dark:bg-purple-800 rounded-full flex items-center justify-center shadow-lg">
+                <svg className="h-6 w-6 text-purple-600 dark:text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-effect card-hover">
+        <Card className="bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 border-amber-200 dark:border-amber-700 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Taux de conversion</p>
-                <p className="text-3xl font-bold text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-amber-600 dark:text-amber-400">Taux de conversion</p>
+                <p className="text-3xl font-bold text-amber-900 dark:text-amber-100">
                   {dataLoading ? (
-                    <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
                   ) : (
                     kpis.conversionRate.formatted
                   )}
                 </p>
                 <div className="flex items-center mt-2">
                   {kpis.conversionRate.growth >= 0 ? (
-                    <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
+                    <svg className="h-4 w-4 text-green-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/>
+                      <polyline points="16,7 22,7 22,13"/>
+                    </svg>
                   ) : (
-                    <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
+                    <svg className="h-4 w-4 text-red-500 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="22,17 13.5,8.5 8.5,13.5 2,7"/>
+                      <polyline points="16,17 22,17 22,11"/>
+                    </svg>
                   )}
                   <span className={`text-sm ${kpis.conversionRate.growth >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {kpis.conversionRate.growth >= 0 ? '+' : ''}{kpis.conversionRate.growth}%
                   </span>
                 </div>
               </div>
-              <div className="p-3 bg-orange-100 dark:bg-orange-900/20 rounded-xl">
-                <Activity className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+              <div className="h-12 w-12 bg-amber-100 dark:bg-amber-800 rounded-full flex items-center justify-center shadow-lg">
+                <svg className="h-6 w-6 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+                </svg>
               </div>
             </div>
           </CardContent>
@@ -336,34 +384,52 @@ export default function RapportsPage() {
 
       {/* Charts Tabs */}
       <Tabs defaultValue="sales" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="sales" className="flex items-center space-x-2">
-            <BarChart3 className="h-4 w-4" />
+        <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-slate-100 to-gray-100 dark:from-slate-800 dark:to-gray-800 p-1 rounded-xl shadow-lg">
+          <TabsTrigger value="sales" className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="12" y1="20" x2="12" y2="10"/>
+              <line x1="18" y1="20" x2="18" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="16"/>
+            </svg>
             <span>Ventes</span>
           </TabsTrigger>
-          <TabsTrigger value="products" className="flex items-center space-x-2">
-            <Package className="h-4 w-4" />
+          <TabsTrigger value="products" className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-green-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
             <span>Produits</span>
           </TabsTrigger>
-          <TabsTrigger value="clients" className="flex items-center space-x-2">
-            <Users className="h-4 w-4" />
+          <TabsTrigger value="clients" className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-violet-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
             <span>Clients</span>
           </TabsTrigger>
-          <TabsTrigger value="performance" className="flex items-center space-x-2">
-            <Activity className="h-4 w-4" />
+          <TabsTrigger value="performance" className="flex items-center space-x-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-500 data-[state=active]:to-orange-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300">
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
+            </svg>
             <span>Performance</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="sales" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="glass-effect">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <TrendingUp className="mr-2 h-5 w-5 text-blue-600" />
+            <Card className="bg-gradient-to-br from-white to-blue-50 dark:from-slate-800 dark:to-blue-900/30 border-blue-200 dark:border-blue-700 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/30 dark:to-indigo-900/30 border-b border-blue-200 dark:border-blue-700">
+                <CardTitle className="flex items-center text-blue-900 dark:text-blue-100">
+                  <svg className="mr-2 h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/>
+                    <polyline points="16,7 22,7 22,13"/>
+                  </svg>
                   Évolution des ventes
                 </CardTitle>
-                <CardDescription>Chiffre d'affaires mensuel sur 12 mois</CardDescription>
+                <CardDescription className="text-blue-700 dark:text-blue-300">Chiffre d'affaires mensuel sur 12 mois</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px]">

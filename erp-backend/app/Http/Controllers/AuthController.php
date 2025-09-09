@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
@@ -17,7 +18,7 @@ class AuthController extends Controller
      */
     public function __construct()
     {
-        // Middleware is handled in routes for Laravel 11
+        // Middleware is handled in routes for Laravel 12
     }
 
     /**
@@ -50,6 +51,8 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        Log::info('Registration attempt', ['data' => $request->all()]);
+        
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|between:2,100',
             'email' => 'required|string|email|max:100|unique:users',
@@ -57,20 +60,31 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
+            Log::error('Validation failed', ['errors' => $validator->errors()]);
             return response()->json($validator->errors()->toJson(), 400);
         }
 
-        $user = User::create(array_merge(
-            $validator->validated(),
-            ['password' => Hash::make($request->password)]
-        ));
-
-        $token = JWTAuth::login($user);
+        try {
+            $user = User::create(array_merge(
+                $validator->validated(),
+                ['password' => Hash::make($request->password)]
+            ));
+            
+            Log::info('User created successfully', ['user_id' => $user->id]);
+            
+            // Ne pas générer de token automatiquement après l'inscription
+            // L'utilisateur sera redirigé vers la page de connexion
+            // $token = JWTAuth::fromUser($user);
+            
+        } catch (\Exception $e) {
+            Log::error('User creation failed', ['error' => $e->getMessage()]);
+            return response()->json(['message' => 'User creation failed: ' . $e->getMessage()], 500);
+        }
 
         return response()->json([
-            'message' => 'User successfully registered',
+            'message' => 'User successfully registered. Please login to continue.',
             'user' => $user,
-            'token' => $token
+            'token' => null
         ], 201);
     }
 

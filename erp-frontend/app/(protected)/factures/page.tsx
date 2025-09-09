@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { FileText, Plus, ArrowLeft, Loader2 } from "lucide-react"
 import ExportButtons from "@/components/ExportButtons"
+import InvoiceCatalog from "@/components/InvoiceCatalog"
 
 interface Order {
   id: number
@@ -200,24 +201,37 @@ export default function FacturesPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-gradient-to-r from-white via-red-50 to-orange-50 dark:from-slate-900 dark:via-red-900/20 dark:to-orange-900/20 shadow-xl border-b border-red-200 dark:border-red-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" onClick={() => router.push("/dashboard")} className="flex items-center space-x-2">
-                <ArrowLeft className="h-4 w-4" />
-                <span>Retour</span>
+          <div className="flex justify-between items-center h-24">
+            <div className="flex items-center space-x-8">
+              <Button 
+                variant="ghost" 
+                onClick={() => router.push("/dashboard")} 
+                className="flex items-center space-x-3 hover:bg-red-100 dark:hover:bg-red-900/20 rounded-2xl px-6 py-3 transition-all duration-300 hover:scale-105"
+              >
+                <ArrowLeft className="h-6 w-6 text-red-600" />
+                <span className="text-red-700 dark:text-red-300 font-semibold text-lg">Retour</span>
               </Button>
-              <div className="flex items-center space-x-2">
-                <FileText className="h-6 w-6 text-blue-600" />
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Factures</h1>
+              <div className="flex items-center space-x-6">
+                <div className="w-16 h-16 bg-gradient-to-br from-red-500 via-orange-500 to-amber-500 rounded-3xl flex items-center justify-center shadow-2xl transform rotate-12 hover:rotate-0 transition-all duration-500">
+                  <FileText className="h-9 w-9 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-4xl font-bold bg-gradient-to-r from-red-600 via-orange-600 to-amber-600 dark:from-red-400 dark:via-orange-400 dark:to-amber-400 bg-clip-text text-transparent">
+                    Factures
+                  </h1>
+                  <p className="text-red-600 dark:text-red-400 text-base font-semibold mt-1">
+                    Gestion de la facturation
+                  </p>
+                </div>
               </div>
             </div>
             
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="flex items-center space-x-2">
-                  <Plus className="h-4 w-4" />
+                <Button className="flex items-center space-x-3 bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-2xl hover:shadow-2xl transition-all duration-300 rounded-2xl px-8 py-4 font-semibold text-lg">
+                  <Plus className="h-6 w-6" />
                   <span>Nouvelle facture</span>
                 </Button>
               </DialogTrigger>
@@ -282,14 +296,111 @@ export default function FacturesPage() {
         </div>
       </header>
 
+      {/* Stats Cards */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+          {/* Total Factures */}
+          <Card className="bg-gradient-to-br from-red-50 to-orange-100 dark:from-red-900/30 dark:to-orange-900/30 border-red-200 dark:border-red-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 hover:-translate-y-2 group">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-red-600 dark:text-red-400">Total Factures</p>
+                  <p className="text-3xl font-bold text-red-900 dark:text-red-100">{invoices.length}</p>
+                </div>
+                <div className="h-12 w-12 bg-red-100 dark:bg-red-800 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-300">
+                  <FileText className="h-6 w-6 text-red-600 dark:text-red-400" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Montant Total */}
+          <Card className="bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-900/30 dark:to-amber-900/30 border-orange-200 dark:border-orange-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 hover:-translate-y-2 group">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Montant Total</p>
+                  <p className="text-3xl font-bold text-orange-900 dark:text-orange-100">
+                    {invoices.reduce((sum, invoice) => sum + parseFloat(invoice.montant_ttc), 0).toFixed(2)} €
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-orange-100 dark:bg-orange-800 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-300">
+                  <svg className="h-6 w-6 text-orange-600 dark:text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H7"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Factures Payées */}
+          <Card className="bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30 border-emerald-200 dark:border-emerald-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 hover:-translate-y-2 group">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Factures Payées</p>
+                  <p className="text-3xl font-bold text-emerald-900 dark:text-emerald-100">
+                    {invoices.filter(inv => inv.statut === 'payee').length}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-300">
+                  <svg className="h-6 w-6 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Factures Envoyées */}
+          <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 border-blue-200 dark:border-blue-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 hover:-translate-y-2 group">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Envoyées</p>
+                  <p className="text-3xl font-bold text-blue-900 dark:text-blue-100">
+                    {invoices.filter(inv => inv.statut === 'envoyee').length}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-300">
+                  <svg className="h-6 w-6 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 2H2v12h20V2zM2 22l4-4h16l-4 4z"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Factures Brouillon */}
+          <Card className="bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-900/30 dark:to-gray-900/30 border-slate-200 dark:border-slate-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 hover:-translate-y-2 group">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Brouillon</p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+                    {invoices.filter(inv => inv.statut === 'brouillon').length}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center shadow-lg group-hover:rotate-12 transition-all duration-300">
+                  <svg className="h-6 w-6 text-slate-600 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14,2 14,8 20,8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10,9 9,9 8,9"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div className="mb-8 flex justify-between items-start">
           <div>
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des factures</h2>
-            <p className="mt-2 text-gray-600 dark:text-gray-400">
-              Gérez vos factures et suivez leur statut de paiement
-            </p>
           </div>
           {invoices.length > 0 && (
             <ExportButtons 
@@ -319,78 +430,11 @@ export default function FacturesPage() {
           </Card>
         )}
 
-        {/* Invoices Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Liste des factures</CardTitle>
-            <CardDescription>
-              {invoices.length} facture(s) trouvée(s)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {invoices.length === 0 ? (
-              <div className="text-center py-12">
-                <FileText className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">Aucune facture</h3>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Commencez par créer votre première facture.
-                </p>
-                <div className="mt-6">
-                  <Button onClick={() => setIsCreateDialogOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Nouvelle facture
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Numéro</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Commande</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Client</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Date</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Montant HT</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Montant TTC</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Statut</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoices.map((invoice) => (
-                      <tr key={invoice.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
-                        <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">{invoice.numero}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">#{invoice.order_id}</td>
-                        <td className="py-3 px-4">
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white">
-                              {invoice.order.client.prenom ? `${invoice.order.client.prenom} ${invoice.order.client.nom}` : invoice.order.client.nom}
-                            </p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{invoice.order.client.email}</p>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {new Date(invoice.date_facture).toLocaleDateString()}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {parseFloat(invoice.montant_ht).toFixed(2)} €
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {parseFloat(invoice.montant_ttc).toFixed(2)} €
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(invoice.statut)}`}>
-                            {getStatusLabel(invoice.statut)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {/* Invoice Catalog Component */}
+        <InvoiceCatalog
+          invoices={invoices}
+          onCreateNew={() => setIsCreateDialogOpen(true)}
+        />
       </main>
     </div>
   )

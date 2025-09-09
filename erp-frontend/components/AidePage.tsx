@@ -12,7 +12,6 @@ import {
   Search,
   Book,
   Video,
-  MessageCircle,
   Phone,
   Mail,
   FileText,
@@ -145,6 +144,8 @@ const resourcesData = [
     type: "PDF",
     size: "2.5 MB",
     icon: FileText,
+    downloadUrl: "http://localhost:8000/api/public/resources/user-guide",
+    action: "download"
   },
   {
     title: "Modèles de factures",
@@ -152,6 +153,8 @@ const resourcesData = [
     type: "ZIP",
     size: "1.2 MB",
     icon: Download,
+    downloadUrl: "http://localhost:8000/api/public/resources/invoice-templates",
+    action: "download"
   },
   {
     title: "API Documentation",
@@ -159,35 +162,31 @@ const resourcesData = [
     type: "Web",
     size: "-",
     icon: ExternalLink,
+    downloadUrl: "http://localhost:8000/api/public/resources/api-documentation",
+    action: "view"
   },
 ]
 
 export default function AidePage() {
-  const [searchTerm, setSearchTerm] = useState("")
   const [selectedCategory, setSelectedCategory] = useState("all")
 
   const filteredFAQ = faqData.filter((category) => {
     if (selectedCategory !== "all" && category.category !== selectedCategory) return false
-    if (!searchTerm) return true
-    return category.questions.some(
-      (q) =>
-        q.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        q.answer.toLowerCase().includes(searchTerm.toLowerCase()),
-    )
+    return true
   })
 
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Header */}
-      <div className="text-center space-y-4">
-        <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto">
-          <HelpCircle className="h-8 w-8 text-white" />
+      <div className="text-center space-y-6">
+        <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 rounded-3xl flex items-center justify-center mx-auto shadow-2xl">
+          <HelpCircle className="h-10 w-10 text-white" />
         </div>
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 dark:from-emerald-400 dark:via-teal-400 dark:to-cyan-500 bg-clip-text text-transparent">
             Centre d'aide
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2 text-lg">
+          <p className="text-slate-600 dark:text-slate-400 mt-3 text-xl">
             Trouvez rapidement les réponses à vos questions
           </p>
         </div>
@@ -205,61 +204,58 @@ export default function AidePage() {
         </div>
       </div>
 
-      {/* Search */}
-      <Card className="glass-effect max-w-2xl mx-auto">
-        <CardContent className="p-6">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <Input
-              placeholder="Rechercher dans l'aide..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 h-12 text-lg bg-gray-50 dark:bg-gray-800 border-0"
-            />
-          </div>
-        </CardContent>
-      </Card>
+
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="glass-effect card-hover cursor-pointer">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <MessageCircle className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="bg-gradient-to-br from-white to-emerald-50 dark:from-slate-900 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-700 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group hover:scale-[1.02]">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+              <Phone className="h-8 w-8 text-white" />
             </div>
-            <h3 className="font-semibold mb-2">Chat en direct</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-              Obtenez une aide immédiate de notre équipe support
-            </p>
-            <Button className="w-full">Démarrer le chat</Button>
-          </CardContent>
-        </Card>
-        <Card className="glass-effect card-hover cursor-pointer">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Phone className="h-6 w-6 text-green-600 dark:text-green-400" />
-            </div>
-            <h3 className="font-semibold mb-2">Support téléphonique</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">Support téléphonique</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6 text-base">
               Appelez-nous du lundi au vendredi de 9h à 18h
             </p>
-            <Button variant="outline" className="w-full bg-transparent">
-              +33 1 23 45 67 89
-            </Button>
+            <div className="space-y-3">
+              <Button 
+                className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl py-3 text-base font-medium"
+                onClick={() => {
+                  // Ouvrir l'application téléphone ou composer le numéro
+                  window.location.href = 'tel:+212661234567';
+                }}
+              >
+                <Phone className="mr-2 h-4 w-4" />
+                +212 66 12 34 56 7
+              </Button>
+              <Button 
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl py-3 text-base font-medium"
+                onClick={() => {
+                  // Ouvrir WhatsApp avec le numéro marocain
+                  const phoneNumber = '212661234567';
+                  const message = encodeURIComponent("Bonjour, j'ai besoin d'aide avec ERP Pro.");
+                  window.open(`https://wa.me/${phoneNumber}?text=${message}`, '_blank');
+                }}
+              >
+                <div className="mr-2 h-4 w-4 bg-white rounded-full flex items-center justify-center">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                </div>
+                WhatsApp
+              </Button>
+            </div>
           </CardContent>
         </Card>
-        <Card className="glass-effect card-hover cursor-pointer">
-          <CardContent className="p-6 text-center">
-            <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Mail className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+        <Card className="bg-gradient-to-br from-white to-purple-50 dark:from-slate-900 dark:to-purple-900/20 border-purple-200 dark:border-purple-700 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group hover:scale-[1.02]">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-violet-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+              <Mail className="h-8 w-8 text-white" />
             </div>
-            <h3 className="font-semibold mb-2">Email support</h3>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">Email support</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6 text-base">
               Envoyez-nous un email, nous répondons sous 24h
             </p>
             <Button 
-              variant="outline" 
-              className="w-full bg-transparent"
+              className="w-full bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl py-3 text-base font-medium"
               onClick={() => {
                 const subject = encodeURIComponent("Support ERP Pro");
                 const body = encodeURIComponent("Bonjour,\n\nJ'ai besoin d'aide avec ERP Pro.\n\nCordialement,");
@@ -273,58 +269,60 @@ export default function AidePage() {
       </div>
 
       {/* Main Content */}
-      <Tabs defaultValue="faq" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="faq" className="flex items-center space-x-2">
-            <HelpCircle className="h-4 w-4" />
-            <span>FAQ</span>
+      <Tabs defaultValue="faq" className="space-y-8">
+        <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 p-2 rounded-2xl shadow-lg">
+          <TabsTrigger value="faq" className="flex items-center space-x-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:to-teal-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-xl py-3 px-4">
+            <HelpCircle className="h-5 w-5" />
+            <span className="font-medium">FAQ</span>
           </TabsTrigger>
-          <TabsTrigger value="tutorials" className="flex items-center space-x-2">
-            <Video className="h-4 w-4" />
-            <span>Tutoriels</span>
-          </TabsTrigger>
-          <TabsTrigger value="guides" className="flex items-center space-x-2">
-            <Book className="h-4 w-4" />
-            <span>Guides</span>
-          </TabsTrigger>
-          <TabsTrigger value="resources" className="flex items-center space-x-2">
-            <Download className="h-4 w-4" />
-            <span>Ressources</span>
+          <TabsTrigger value="guides" className="flex items-center space-x-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-violet-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-300 rounded-xl py-3 px-4">
+            <Book className="h-5 w-5" />
+            <span className="font-medium">Guides</span>
           </TabsTrigger>
         </TabsList>
 
         {/* FAQ Tab */}
-        <TabsContent value="faq" className="space-y-6">
-          <Card className="glass-effect">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <HelpCircle className="mr-2 h-5 w-5 text-blue-600" />
+        <TabsContent value="faq" className="space-y-8">
+          <Card className="bg-gradient-to-br from-white to-emerald-50 dark:from-slate-900 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-700 shadow-xl hover:shadow-2xl transition-all duration-300">
+            <CardHeader className="bg-gradient-to-r from-emerald-100 to-teal-100 dark:from-emerald-900/30 dark:to-teal-900/30 border-b border-emerald-200 dark:border-emerald-700">
+              <CardTitle className="flex items-center text-2xl font-bold text-slate-900 dark:text-slate-100">
+                <div className="h-8 w-8 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg flex items-center justify-center mr-3 shadow-lg">
+                  <HelpCircle className="h-5 w-5 text-white" />
+                </div>
                 Questions fréquemment posées
               </CardTitle>
-              <CardDescription>Trouvez rapidement les réponses aux questions les plus courantes</CardDescription>
+              <CardDescription className="text-slate-600 dark:text-slate-400 text-lg">
+                Trouvez rapidement les réponses aux questions les plus courantes
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
+            <CardContent className="p-6">
+              <div className="space-y-8">
                 {filteredFAQ.map((category, categoryIndex) => (
-                  <div key={categoryIndex}>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center">
-                      <Badge variant="outline" className="mr-2">
+                  <div key={categoryIndex} className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg border border-slate-200 dark:border-slate-700">
+                    <h3 className="text-xl font-bold mb-6 flex items-center text-slate-900 dark:text-slate-100">
+                      <Badge className="mr-4 px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-0 shadow-md text-sm font-medium">
                         {category.category}
                       </Badge>
-                      {category.questions.length} question{category.questions.length > 1 ? "s" : ""}
+                      <span className="text-slate-700 dark:text-slate-300">
+                        {category.questions.length} question{category.questions.length > 1 ? "s" : ""}
+                      </span>
                     </h3>
-                    <Accordion type="single" collapsible className="space-y-2">
+                    <Accordion type="single" collapsible className="space-y-3">
                       {category.questions.map((item, index) => (
                         <AccordionItem
                           key={index}
                           value={`${categoryIndex}-${index}`}
-                          className="border rounded-lg px-4"
+                          className="border border-slate-200 dark:border-slate-600 rounded-xl overflow-hidden hover:shadow-md transition-all duration-200"
                         >
-                          <AccordionTrigger className="text-left hover:no-underline">
-                            {item.question}
+                          <AccordionTrigger className="text-left hover:no-underline p-4 hover:bg-emerald-50 dark:hover:bg-emerald-900/10 transition-colors">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-base">
+                              {item.question}
+                            </span>
                           </AccordionTrigger>
-                          <AccordionContent className="text-gray-600 dark:text-gray-400 pb-4">
-                            {item.answer}
+                          <AccordionContent className="px-4 pb-4 bg-slate-50 dark:bg-slate-800/50">
+                            <p className="text-slate-600 dark:text-slate-400 pt-2 leading-relaxed">
+                              {item.answer}
+                            </p>
                           </AccordionContent>
                         </AccordionItem>
                       ))}
@@ -336,173 +334,99 @@ export default function AidePage() {
           </Card>
         </TabsContent>
 
-        {/* Tutorials Tab */}
-        <TabsContent value="tutorials" className="space-y-6">
-          <Card className="glass-effect">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Video className="mr-2 h-5 w-5 text-green-600" />
-                Tutoriels et formations
-              </CardTitle>
-              <CardDescription>Apprenez à maîtriser ERP Pro avec nos tutoriels détaillés</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {tutorialsData.map((tutorial, index) => (
-                  <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer">
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center space-x-2">
-                          {tutorial.type === "video" ? (
-                            <Video className="h-5 w-5 text-red-500" />
-                          ) : (
-                            <FileText className="h-5 w-5 text-blue-500" />
-                          )}
-                          <Badge variant="outline">{tutorial.difficulty}</Badge>
-                        </div>
-                        <div className="flex items-center text-sm text-gray-500">
-                          <Clock className="h-4 w-4 mr-1" />
-                          {tutorial.duration}
-                        </div>
-                      </div>
-                      <h3 className="font-semibold mb-2">{tutorial.title}</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{tutorial.description}</p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center text-sm text-gray-500">
-                          <Users className="h-4 w-4 mr-1" />
-                          {tutorial.views} vues
-                        </div>
-                        <Button size="sm" variant="outline">
-                          Voir <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+
 
         {/* Guides Tab */}
-        <TabsContent value="guides" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Card className="glass-effect card-hover cursor-pointer">
-              <CardContent className="p-6">
-                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-xl flex items-center justify-center mb-4">
-                  <Zap className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+        <TabsContent value="guides" className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <Card className="bg-gradient-to-br from-white to-blue-50 dark:from-slate-900 dark:to-blue-900/20 border-blue-200 dark:border-blue-700 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group hover:scale-[1.02]">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <Zap className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="font-semibold mb-2">Démarrage rapide</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Configurez votre ERP en moins de 30 minutes
-                </p>
-                <Button variant="outline" size="sm" className="w-full bg-transparent">
-                  Commencer
-                </Button>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">Démarrage rapide</h3>
+                <div className="text-slate-600 dark:text-slate-400 mb-6 text-sm space-y-2 text-left">
+                  <p className="font-medium">Configuration initiale :</p>
+                  <ul className="space-y-1 text-xs">
+                    <li>• Créer votre premier produit</li>
+                    <li>• Ajouter un client</li>
+                    <li>• Générer une facture</li>
+                    <li>• Configurer les taxes</li>
+                  </ul>
+                  <p className="text-xs text-slate-500 mt-2">Durée estimée : 15-20 min</p>
+                </div>
+
               </CardContent>
             </Card>
-            <Card className="glass-effect card-hover cursor-pointer">
-              <CardContent className="p-6">
-                <div className="w-12 h-12 bg-green-100 dark:bg-green-900/20 rounded-xl flex items-center justify-center mb-4">
-                  <Users className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <Card className="bg-gradient-to-br from-white to-emerald-50 dark:from-slate-900 dark:to-emerald-900/20 border-emerald-200 dark:border-emerald-700 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group hover:scale-[1.02]">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <Users className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="font-semibold mb-2">Gestion d'équipe</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Ajoutez et gérez les utilisateurs de votre équipe
-                </p>
-                <Button variant="outline" size="sm" className="w-full bg-transparent">
-                  Lire le guide
-                </Button>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">Gestion d'équipe</h3>
+                <div className="text-slate-600 dark:text-slate-400 mb-6 text-sm space-y-2 text-left">
+                  <p className="font-medium">Fonctionnalités :</p>
+                  <ul className="space-y-1 text-xs">
+                    <li>• Créer des comptes utilisateurs</li>
+                    <li>• Définir les rôles et permissions</li>
+                    <li>• Gérer l'accès aux modules</li>
+                    <li>• Suivre l'activité de l'équipe</li>
+                  </ul>
+                  <p className="text-xs text-slate-500 mt-2">Sécurité et contrôle d'accès</p>
+                </div>
+
               </CardContent>
             </Card>
-            <Card className="glass-effect card-hover cursor-pointer">
-              <CardContent className="p-6">
-                <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/20 rounded-xl flex items-center justify-center mb-4">
-                  <Star className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+            <Card className="bg-gradient-to-br from-white to-purple-50 dark:from-slate-900 dark:to-purple-900/20 border-purple-200 dark:border-purple-700 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer group hover:scale-[1.02]">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-violet-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg group-hover:shadow-xl transition-all duration-300">
+                  <Star className="h-8 w-8 text-white" />
                 </div>
-                <h3 className="font-semibold mb-2">Bonnes pratiques</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Optimisez votre utilisation d'ERP Pro
-                </p>
-                <Button variant="outline" size="sm" className="w-full bg-transparent">
-                  Découvrir
-                </Button>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-3">Bonnes pratiques</h3>
+                <div className="text-slate-600 dark:text-slate-400 mb-6 text-sm space-y-2 text-left">
+                  <p className="font-medium">Optimisations recommandées :</p>
+                  <ul className="space-y-1 text-xs">
+                    <li>• Sauvegardes automatiques</li>
+                    <li>• Gestion des stocks optimisée</li>
+                    <li>• Rapports personnalisés</li>
+                    <li>• Intégrations avancées</li>
+                  </ul>
+                  <p className="text-xs text-slate-500 mt-2">Performance et efficacité</p>
+                </div>
+
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        {/* Resources Tab */}
-        <TabsContent value="resources" className="space-y-6">
-          <Card className="glass-effect">
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Download className="mr-2 h-5 w-5 text-purple-600" />
-                Ressources téléchargeables
-              </CardTitle>
-              <CardDescription>Documents, modèles et outils pour optimiser votre utilisation</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {resourcesData.map((resource, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center space-x-4">
-                      <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-                        <resource.icon className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-medium">{resource.title}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{resource.description}</p>
-                        <div className="flex items-center space-x-4 mt-1">
-                          <Badge variant="outline" className="text-xs">
-                            {resource.type}
-                          </Badge>
-                          {resource.size !== "-" && <span className="text-xs text-gray-500">{resource.size}</span>}
-                        </div>
-                      </div>
-                    </div>
-                    <Button variant="outline" size="sm">
-                      <Download className="h-4 w-4 mr-2" />
-                      Télécharger
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+
       </Tabs>
 
       {/* Contact Support */}
-      <Card className="glass-effect">
-        <CardContent className="p-8 text-center">
-          <h3 className="text-xl font-semibold mb-2">Vous ne trouvez pas ce que vous cherchez ?</h3>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
+      <Card className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 border-slate-200 dark:border-slate-700 shadow-xl hover:shadow-2xl transition-all duration-300">
+        <CardContent className="p-10 text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-slate-500 to-gray-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Mail className="h-8 w-8 text-white" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4">
+            Vous ne trouvez pas ce que vous cherchez ?
+          </h3>
+          <p className="text-slate-600 dark:text-slate-400 mb-8 text-lg max-w-2xl mx-auto">
             Notre équipe support est là pour vous aider. Contactez-nous et nous vous répondrons rapidement.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex justify-center">
             <Button 
+              className="bg-gradient-to-r from-slate-600 to-gray-700 hover:from-slate-700 hover:to-gray-800 text-white shadow-lg hover:shadow-xl transition-all duration-200 rounded-xl py-4 px-8 text-lg font-medium"
               onClick={() => {
                 const subject = encodeURIComponent("Support ERP Pro - Demande d'aide");
                 const body = encodeURIComponent("Bonjour,\n\nJ'ai besoin d'aide avec ERP Pro.\n\nDétails de ma demande :\n\nCordialement,");
-                window.open(`mailto:support@erp-pro.com?subject=${subject}&body=${body}`, '_blank');
+                const mailtoLink = `mailto:support@erp-pro.com?subject=${subject}&body=${body}`;
+                
+                // Ouvrir le lien mailto qui lancera le client email par défaut (Gmail, Outlook, etc.)
+                window.location.href = mailtoLink;
               }}
             >
-              <MessageCircle className="mr-2 h-4 w-4" />
-              Contacter le support
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={() => {
-                const subject = encodeURIComponent("Support ERP Pro");
-                const body = encodeURIComponent("Bonjour,\n\nJ'ai une question concernant ERP Pro.\n\nCordialement,");
-                window.open(`mailto:support@erp-pro.com?subject=${subject}&body=${body}`, '_blank');
-              }}
-            >
-              <Mail className="mr-2 h-4 w-4" />
+              <Mail className="mr-3 h-5 w-5" />
               Envoyer un email
             </Button>
           </div>

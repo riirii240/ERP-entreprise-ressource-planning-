@@ -34,6 +34,7 @@ export default function Home() {
     return null
   }
 
+  // Utiliser le Layout pour avoir sidebar et navbar
   return (
     <Layout>
       <Dashboard />

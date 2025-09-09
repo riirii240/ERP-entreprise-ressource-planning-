@@ -151,15 +151,6 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Demo Credentials Info */}
-            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-              <p className="text-sm text-blue-700 dark:text-blue-300 text-center">
-                <strong>Demo Credentials:</strong><br/>
-                Email: admin@erp.com<br/>
-                Password: admin123
-              </p>
-            </div>
-
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Pas encore de compte ?{" "}

@@ -10,6 +10,9 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\RapportsController;
+use App\Http\Controllers\UserSettingsController;
+use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\NotificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,29 +25,55 @@ use App\Http\Controllers\RapportsController;
 |
 */
 
-// Public routes
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 
-// Protected routes
+
 Route::middleware('jwt.auth')->group(function () {
-    // Auth routes
+   
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     
-    // API Resources
+   
     Route::apiResource('products', ProductController::class);
     Route::apiResource('clients', ClientController::class);
     Route::apiResource('orders', OrderController::class);
     Route::apiResource('invoices', InvoiceController::class);
     Route::apiResource('payments', PaymentController::class);
     
-    // Metrics route
-    Route::get('/metrics', [MetricsController::class, 'index']);
+    // Notification routes
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
+    Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
+    Route::get('/notifications/category/{category}', [NotificationController::class, 'byCategory']);
+    Route::get('/notifications/priority/{priority}', [NotificationController::class, 'byPriority']);
     
-    // Rapports route
+    Route::get('/metrics', [MetricsController::class, 'index']);
+
+    
     Route::get('/rapports', [RapportsController::class, 'getRapports']);
+    
+   
+    Route::prefix('settings')->group(function () {
+        Route::get('/', [UserSettingsController::class, 'getSettings']);
+        Route::post('/profile', [UserSettingsController::class, 'updateProfile']);
+        Route::post('/company', [UserSettingsController::class, 'updateCompany']);
+        Route::post('/notifications', [UserSettingsController::class, 'updateNotifications']);
+        Route::post('/security', [UserSettingsController::class, 'updateSecurity']);
+        Route::post('/system', [UserSettingsController::class, 'updateSystem']);
+        Route::post('/password', [UserSettingsController::class, 'changePassword']);
+    });
+
+    // Resource download routes
+    Route::prefix('resources')->group(function () {
+        Route::get('/api-documentation', [ResourceController::class, 'getApiDocumentation']);
+    });
 });
 
-// Public metrics route for testing (can be removed in production)
-Route::get('/metrics', [MetricsController::class, 'index']);
+// Public resource routes (no authentication required)
+Route::get('/public/resources/api-documentation', [ResourceController::class, 'getApiDocumentation']);
+Route::get('/public/resources/user-guide', [ResourceController::class, 'downloadUserGuide']);
+Route::get('/public/resources/invoice-templates', [ResourceController::class, 'downloadInvoiceTemplates']);

@@ -104,22 +104,9 @@ class AuthService {
 
       const data: AuthResponse = await response.json();
       
-      // Validate token format
-      if (!data.token || typeof data.token !== 'string') {
-        throw new Error('Token invalide reçu du serveur');
-      }
-      
-      // Sauvegarder le token et les informations utilisateur
-      this.token = data.token;
-      this.user = data.user;
-      
-      // Vérifier si nous sommes côté client avant d'accéder à localStorage
-      if (typeof window !== 'undefined') {
-        // Store token with consistent key
-        localStorage.setItem('jwt_token', data.token);
-        localStorage.setItem('token', data.token); // Backup key
-        localStorage.setItem('user', JSON.stringify(data.user));
-      }
+      // Après l'inscription, ne pas automatiquement connecter l'utilisateur
+      // L'utilisateur sera redirigé vers la page de connexion
+      // Note: data.token peut être null maintenant
       
       return data;
     } catch (error) {

@@ -21,8 +21,13 @@ class MetricsController extends Controller
             'totals' => $this->getTotals(),
             'revenueMonthly' => $this->getMonthlyRevenue(),
             'profitsMonthly' => $this->getMonthlyProfits(),
+            'salesMonthly' => $this->getMonthlySales(),
+            'invoicesMonthly' => $this->getMonthlyInvoices(),
             'topProducts' => $this->getTopProducts(),
-            'latestOrders' => $this->getLatestOrders()
+            'latestOrders' => $this->getLatestOrders(),
+            'stockLevels' => $this->getStockLevels(),
+            'categoryDistribution' => $this->getCategoryDistribution(),
+            'recentActivity' => $this->getRecentActivity()
         ];
 
         return response()->json($metrics);
@@ -93,7 +98,199 @@ class MetricsController extends Controller
         })->toArray();
     }
 
+    /**
+     * Get monthly sales data for the last 6 months
+     */
+    private function getMonthlySales(): array
+    {
+        $sales = Order::selectRaw('
+                DATE_FORMAT(created_at, "%Y-%m") as month,
+                COUNT(*) as orders_count,
+                SUM(total_ttc) as total_sales
+            ')
+            ->where('created_at', '>=', now()->subMonths(6))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
 
+        // Fill missing months with zero values
+        $months = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i)->format('Y-m');
+            $months[$month] = [
+                'month' => $month,
+                'orders_count' => 0,
+                'total_sales' => 0
+            ];
+        }
+
+        foreach ($sales as $sale) {
+            if (isset($months[$sale->month])) {
+                $months[$sale->month] = [
+                    'month' => $sale->month,
+                    'orders_count' => (int) $sale->orders_count,
+                    'total_sales' => (float) $sale->total_sales
+                ];
+            }
+        }
+
+        return array_values($months);
+    }
+
+    /**
+     * Get monthly invoice counts for the last 6 months
+     */
+    private function getMonthlyInvoices(): array
+    {
+        $invoices = Invoice::selectRaw('
+                DATE_FORMAT(created_at, "%Y-%m") as month,
+                COUNT(*) as invoices_count
+            ')
+            ->where('created_at', '>=', now()->subMonths(6))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+        // Fill missing months with zero values
+        $months = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i)->format('Y-m');
+            $months[$month] = [
+                'month' => $month,
+                'invoices_count' => 0
+            ];
+        }
+
+        foreach ($invoices as $invoice) {
+            if (isset($months[$invoice->month])) {
+                $months[$invoice->month] = [
+                    'month' => $invoice->month,
+                    'invoices_count' => (int) $invoice->invoices_count
+                ];
+            }
+        }
+
+        return array_values($months);
+    }
+
+    /**
+     * Get stock levels for products
+     */
+    private function getStockLevels(): array
+    {
+        $products = Product::select('id', 'name', 'quantity', 'price')
+            ->orderBy('quantity', 'asc')
+            ->limit(10)
+            ->get();
+
+        return $products->map(function ($product) {
+            $stockPercentage = $product->quantity > 0 ? min(100, ($product->quantity / 100) * 100) : 0;
+            $status = $product->quantity <= 10 ? 'low' : ($product->quantity <= 50 ? 'medium' : 'good');
+            
+            return [
+                'id' => $product->id,
+                'name' => $product->name,
+                'stock' => (int) $product->quantity,
+                'price' => (float) $product->price,
+                'stock_percentage' => round($stockPercentage, 1),
+                'status' => $status
+            ];
+        })->toArray();
+    }
+
+    /**
+     * Get category distribution
+     */
+    private function getCategoryDistribution(): array
+    {
+        $categories = Product::selectRaw('
+                COALESCE(category, "Non catégorisé") as category,
+                COUNT(*) as count,
+                SUM(price * quantity) as total_value
+            ')
+            ->groupBy('category')
+            ->orderByDesc('count')
+            ->get();
+
+        return $categories->map(function ($category) {
+            return [
+                'category' => $category->category,
+                'count' => (int) $category->count,
+                'total_value' => (float) $category->total_value
+            ];
+        })->toArray();
+    }
+
+    /**
+     * Get recent activity
+     */
+    private function getRecentActivity(): array
+    {
+        $activities = [];
+
+        // Recent orders
+        $recentOrders = Order::with('client')
+            ->orderBy('created_at', 'desc')
+            ->limit(3)
+            ->get();
+
+        foreach ($recentOrders as $order) {
+            $activities[] = [
+                'type' => 'order',
+                'title' => 'Nouvelle commande - #' . $order->id,
+                'description' => $order->client ? ($order->client->nom . ' ' . ($order->client->prenom ?? '')) : 'Client inconnu',
+                'amount' => $order->total_ttc,
+                'status' => $order->statut,
+                'time' => $order->created_at->diffForHumans(),
+                'created_at' => $order->created_at
+            ];
+        }
+
+        // Recent invoices
+        $recentInvoices = Invoice::with('order.client')
+            ->orderBy('created_at', 'desc')
+            ->limit(2)
+            ->get();
+
+        foreach ($recentInvoices as $invoice) {
+            $activities[] = [
+                'type' => 'invoice',
+                'title' => 'Facture créée - ' . $invoice->numero,
+                'description' => $invoice->order && $invoice->order->client ? 
+                    ($invoice->order->client->nom . ' ' . ($invoice->order->client->prenom ?? '')) : 'Client inconnu',
+                'amount' => $invoice->montant_ttc,
+                'status' => $invoice->statut,
+                'time' => $invoice->created_at->diffForHumans(),
+                'created_at' => $invoice->created_at
+            ];
+        }
+
+        // Recent payments
+        $recentPayments = Payment::with('invoice.order.client')
+            ->orderBy('created_at', 'desc')
+            ->limit(2)
+            ->get();
+
+        foreach ($recentPayments as $payment) {
+            $activities[] = [
+                'type' => 'payment',
+                'title' => 'Paiement reçu - #' . $payment->id,
+                'description' => $payment->invoice && $payment->invoice->order && $payment->invoice->order->client ? 
+                    ($payment->invoice->order->client->nom . ' ' . ($payment->invoice->order->client->prenom ?? '')) : 'Client inconnu',
+                'amount' => $payment->montant,
+                'status' => $payment->statut,
+                'time' => $payment->created_at->diffForHumans(),
+                'created_at' => $payment->created_at
+            ];
+        }
+
+        // Sort by creation date
+        usort($activities, function ($a, $b) {
+            return $b['created_at']->timestamp - $a['created_at']->timestamp;
+        });
+
+        return array_slice($activities, 0, 5);
+    }
 
     /**
      * Get top selling products

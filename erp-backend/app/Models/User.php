@@ -20,6 +20,13 @@ class User extends Authenticatable implements JWTSubject
         'name',
         'email',
         'password',
+        'telephone',
+        'poste',
+        'settings',
+    ];
+
+    protected $casts = [
+        'settings' => 'array',
     ];
 
     /**

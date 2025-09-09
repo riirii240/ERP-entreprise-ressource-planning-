@@ -8,6 +8,8 @@ interface User {
   id: number
   name: string
   email: string
+  telephone?: string
+  poste?: string
   created_at: string
   updated_at: string
 }
@@ -18,6 +20,7 @@ interface AuthContextType {
   error: string | null
   login: (email: string, password: string) => Promise<boolean>
   logout: () => Promise<void>
+  updateUser: (userData: Partial<User>) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -82,8 +85,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  const updateUser = (userData: Partial<User>) => {
+    setUser(prevUser => {
+      if (prevUser) {
+        return { ...prevUser, ...userData }
+      }
+      return null
+    })
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   )

@@ -5,6 +5,7 @@ import "./globals.css"
 import { AuthProvider } from "@/contexts/AuthContext"
 import { ThemeProvider } from "@/contexts/ThemeContext"
 import { NotificationProvider } from "@/contexts/NotificationContext"
+import { ProfileProvider } from "@/contexts/ProfileContext"
 import { Toaster } from "@/components/ui/toaster"
 
 const inter = Inter({ subsets: ["latin"] })
@@ -26,8 +27,10 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <NotificationProvider>
-              {children}
-              <Toaster />
+              <ProfileProvider>
+                {children}
+                <Toaster />
+              </ProfileProvider>
             </NotificationProvider>
           </AuthProvider>
         </ThemeProvider>

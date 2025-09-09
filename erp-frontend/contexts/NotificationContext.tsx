@@ -1,62 +1,102 @@
 "use client"
 
-import type React from "react"
-import { createContext, useContext } from "react"
-import { useToast } from "@/hooks/use-toast"
+import React, { createContext, useContext, useState, useCallback } from 'react'
+
+interface Notification {
+  id: string
+  type: 'success' | 'error' | 'warning' | 'info'
+  title: string
+  message: string
+  duration?: number
+}
 
 interface NotificationContextType {
-  showSuccess: (message: string) => void
-  showError: (message: string) => void
-  showInfo: (message: string) => void
-  showWarning: (message: string) => void
+  notifications: Notification[]
+  showSuccess: (message: string, title?: string) => void
+  showError: (message: string, title?: string) => void
+  showWarning: (message: string, title?: string) => void
+  showInfo: (message: string, title?: string) => void
+  removeNotification: (id: string) => void
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined)
 
-export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const { toast } = useToast()
-
-  const showSuccess = (message: string) => {
-    toast({
-      title: "Succès",
-      description: message,
-      variant: "default",
-    })
-  }
-
-  const showError = (message: string) => {
-    toast({
-      title: "Erreur",
-      description: message,
-      variant: "destructive",
-    })
-  }
-
-  const showInfo = (message: string) => {
-    toast({
-      title: "Information",
-      description: message,
-    })
-  }
-
-  const showWarning = (message: string) => {
-    toast({
-      title: "Attention",
-      description: message,
-    })
-  }
-
-  return (
-    <NotificationContext.Provider value={{ showSuccess, showError, showInfo, showWarning }}>
-      {children}
-    </NotificationContext.Provider>
-  )
-}
-
 export function useNotification() {
   const context = useContext(NotificationContext)
   if (context === undefined) {
-    throw new Error("useNotification must be used within a NotificationProvider")
+    throw new Error('useNotification must be used within a NotificationProvider')
   }
   return context
+}
+
+export function NotificationProvider({ children }: { children: React.ReactNode }) {
+  const [notifications, setNotifications] = useState<Notification[]>([])
+
+  const addNotification = useCallback((notification: Omit<Notification, 'id'>) => {
+    const id = Math.random().toString(36).substr(2, 9)
+    const newNotification = { ...notification, id }
+    
+    setNotifications(prev => [...prev, newNotification])
+
+    // Auto-remove after duration (default: 5000ms)
+    const duration = notification.duration || 5000
+    setTimeout(() => {
+      removeNotification(id)
+    }, duration)
+  }, [])
+
+  const removeNotification = useCallback((id: string) => {
+    setNotifications(prev => prev.filter(notification => notification.id !== id))
+  }, [])
+
+  const showSuccess = useCallback((message: string, title: string = 'Succès') => {
+    addNotification({
+      type: 'success',
+      title,
+      message,
+      duration: 4000
+    })
+  }, [addNotification])
+
+  const showError = useCallback((message: string, title: string = 'Erreur') => {
+    addNotification({
+      type: 'error',
+      title,
+      message,
+      duration: 6000
+    })
+  }, [addNotification])
+
+  const showWarning = useCallback((message: string, title: string = 'Attention') => {
+    addNotification({
+      type: 'warning',
+      title,
+      message,
+      duration: 5000
+    })
+  }, [addNotification])
+
+  const showInfo = useCallback((message: string, title: string = 'Information') => {
+    addNotification({
+      type: 'info',
+      title,
+      message,
+      duration: 4000
+    })
+  }, [addNotification])
+
+  const value = {
+    notifications,
+    showSuccess,
+    showError,
+    showWarning,
+    showInfo,
+    removeNotification
+  }
+
+  return (
+    <NotificationContext.Provider value={value}>
+      {children}
+    </NotificationContext.Provider>
+  )
 }

@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CreditCard, Plus, ArrowLeft, Loader2 } from "lucide-react"
 import ExportButtons from "@/components/ExportButtons"
+import PaymentCatalog from "@/components/PaymentCatalog"
 
 interface Invoice {
   id: number
@@ -21,6 +22,7 @@ interface Invoice {
     client: {
       nom: string
       prenom?: string
+      email: string
     }
   }
 }
@@ -219,25 +221,35 @@ export default function PaiementsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700">
+      <header className="bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-900 shadow-lg border-b border-slate-200 dark:border-slate-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" onClick={() => router.push("/dashboard")} className="flex items-center space-x-2">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center space-x-6">
+              <Button variant="ghost" onClick={() => router.push("/dashboard")} className="flex items-center space-x-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200">
                 <ArrowLeft className="h-4 w-4" />
                 <span>Retour</span>
               </Button>
-              <div className="flex items-center space-x-2">
-                <CreditCard className="h-6 w-6 text-blue-600" />
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Paiements</h1>
+              <div className="flex items-center space-x-3">
+                <div className="h-12 w-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <svg className="h-7 w-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                  </svg>
+                </div>
+                                 <div>
+                   <h1 className="text-4xl font-bold bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-700 dark:from-white dark:via-blue-200 dark:to-indigo-300 bg-clip-text text-transparent">
+                     Gestion des Paiements
+                   </h1>
+                   <p className="text-sm text-slate-600 dark:text-slate-400">Suivi et gestion des transactions</p>
+                 </div>
               </div>
             </div>
             
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="flex items-center space-x-2">
-                  <Plus className="h-4 w-4" />
-                  <span>Nouveau paiement</span>
+                <Button className="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-6 py-3 rounded-xl">
+                  <Plus className="h-5 w-5" />
+                  <span className="font-semibold">Nouveau paiement</span>
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px]">
@@ -337,6 +349,83 @@ export default function PaiementsPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30 border-blue-200 dark:border-blue-700 shadow-lg hover:shadow-xl transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Paiements</p>
+                  <p className="text-3xl font-bold text-blue-900 dark:text-blue-100">{payments.length}</p>
+                </div>
+                <div className="h-12 w-12 bg-blue-100 dark:bg-blue-800 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="h-6 w-6 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                    <line x1="1" y1="10" x2="23" y2="10"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30 border-emerald-200 dark:border-emerald-700 shadow-lg hover:shadow-xl transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Paiements Confirmés</p>
+                  <p className="text-3xl font-bold text-emerald-900 dark:text-emerald-100">
+                    {payments.filter(p => p.statut === 'confirme').length}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-emerald-100 dark:bg-emerald-800 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="h-6 w-6 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22,4 12,14.01 9,11.01"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-900/30 dark:to-amber-900/30 border-amber-200 dark:border-amber-700 shadow-lg hover:shadow-xl transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-amber-600 dark:text-amber-400">En Attente</p>
+                  <p className="text-3xl font-bold text-amber-900 dark:text-amber-100">
+                    {payments.filter(p => p.statut === 'en_attente').length}
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-amber-100 dark:bg-amber-800 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="h-6 w-6 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12,6 12,12 16,14"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 border-purple-200 dark:border-purple-700 shadow-lg hover:shadow-xl transition-all duration-300">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Montant Total</p>
+                  <p className="text-3xl font-bold text-purple-900 dark:text-purple-100">
+                    {payments.reduce((sum, p) => sum + parseFloat(p.montant), 0).toFixed(2)} €
+                  </p>
+                </div>
+                <div className="h-12 w-12 bg-purple-100 dark:bg-purple-800 rounded-full flex items-center justify-center shadow-lg">
+                  <svg className="h-6 w-6 text-purple-600 dark:text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="12" y1="1" x2="12" y2="23"/>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                  </svg>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         <div className="mb-8 flex justify-between items-start">
           <div>
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Gestion des paiements</h2>
@@ -370,77 +459,11 @@ export default function PaiementsPage() {
           </Card>
         )}
 
-        {/* Payments Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Liste des paiements</CardTitle>
-            <CardDescription>
-              {payments.length} paiement(s) trouvé(s)
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {payments.length === 0 ? (
-              <div className="text-center py-12">
-                <CreditCard className="mx-auto h-12 w-12 text-gray-400" />
-                <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-white">Aucun paiement</h3>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                  Commencez par ajouter votre premier paiement.
-                </p>
-                <div className="mt-6">
-                  <Button onClick={() => setIsCreateDialogOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Nouveau paiement
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200 dark:border-gray-700">
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">ID</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Facture</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Client</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Montant</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Mode</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Date</th>
-                      <th className="text-left py-3 px-4 font-medium text-gray-900 dark:text-white">Statut</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payments.map((payment) => (
-                      <tr key={payment.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
-                        <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">#{payment.id}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">{payment.invoice.numero}</td>
-                        <td className="py-3 px-4">
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white">
-                              {payment.invoice.order.client.prenom ? `${payment.invoice.order.client.prenom} ${payment.invoice.order.client.nom}` : payment.invoice.order.client.nom}
-                            </p>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {parseFloat(payment.montant).toFixed(2)} €
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {getModeLabel(payment.mode || '')}
-                        </td>
-                        <td className="py-3 px-4 text-sm text-gray-600 dark:text-gray-400">
-                          {payment.date_paiement ? new Date(payment.date_paiement).toLocaleDateString() : "-"}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(payment.statut)}`}>
-                            {getStatusLabel(payment.statut)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        {/* Payment Catalog Component */}
+        <PaymentCatalog
+          payments={payments}
+          onCreateNew={() => setIsCreateDialogOpen(true)}
+        />
       </main>
     </div>
   )

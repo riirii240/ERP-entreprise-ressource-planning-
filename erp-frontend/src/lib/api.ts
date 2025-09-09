@@ -3,7 +3,10 @@ import { apiPath } from './endpoints';
 
 // Fonction utilitaire pour faire des requêtes authentifiées
 export const authFetch = async (path: string, init: RequestInit = {}): Promise<Response> => {
+  console.log('authFetch: Starting request to path:', path);
+  
   if (!authService.isAuthenticated()) {
+    console.error('authFetch: User not authenticated');
     throw new Error('Non authentifié');
   }
 
@@ -11,14 +14,25 @@ export const authFetch = async (path: string, init: RequestInit = {}): Promise<R
   const token = authService.getToken();
   
   if (!token) {
+    console.error('authFetch: No token available');
     throw new Error('Token d\'authentification manquant');
   }
   
   // Debug: Log token info (remove in production)
-  console.log('Making authenticated request to:', url);
-  console.log('Token exists:', !!token);
-  console.log('Token length:', token.length);
-  console.log('Token preview:', token.substring(0, 20) + '...');
+  console.log('authFetch: Making authenticated request to:', url);
+  console.log('authFetch: Token exists:', !!token);
+  console.log('authFetch: Token length:', token.length);
+  console.log('authFetch: Token preview:', token.substring(0, 20) + '...');
+  
+  console.log('authFetch: Final request details:', {
+    url,
+    method: init.method || 'GET',
+    headers: {
+      'Authorization': `Bearer ${token.substring(0, 20)}...`,
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+    }
+  });
   
   const res = await fetch(url, { 
     ...init, 
@@ -78,9 +92,9 @@ export const publicFetch = async (endpoint: string, options: RequestInit = {}): 
   });
 };
 
-// Fonction pour les métriques (route publique)
+// Fonction pour les métriques (route protégée)
 export const fetchMetrics = async (): Promise<any> => {
-  const response = await publicFetch('metrics');
+  const response = await authFetch('metrics');
   if (!response.ok) {
     throw new Error('Erreur lors de la récupération des métriques');
   }
@@ -285,4 +299,91 @@ export const deletePayment = async (id: number): Promise<void> => {
   if (!response.ok) {
     throw new Error('Erreur lors de la suppression du paiement');
   }
+};
+
+// Fonction pour les paramètres utilisateur
+export const fetchUserSettings = async (): Promise<any> => {
+  const response = await authFetch('settings');
+  if (!response.ok) {
+    throw new Error('Erreur lors de la récupération des paramètres');
+  }
+  return response.json();
+};
+
+export const updateUserProfile = async (profileData: any): Promise<any> => {
+  console.log('API: Updating user profile with data:', profileData);
+  console.log('API: Making request to settings/profile');
+  
+  const response = await authFetch('settings/profile', {
+    method: 'POST',
+    body: JSON.stringify(profileData),
+  });
+  
+  console.log('API: Response status:', response.status);
+  console.log('API: Response ok:', response.ok);
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('API: Error response:', errorText);
+    throw new Error('Erreur lors de la mise à jour du profil: ' + response.status + ' - ' + errorText);
+  }
+  
+  const result = await response.json();
+  console.log('API: Success response:', result);
+  return result;
+};
+
+export const updateUserCompany = async (companyData: any): Promise<any> => {
+  const response = await authFetch('settings/company', {
+    method: 'POST',
+    body: JSON.stringify(companyData),
+  });
+  if (!response.ok) {
+    throw new Error('Erreur lors de la mise à jour des informations de l\'entreprise');
+  }
+  return response.json();
+};
+
+export const updateUserNotifications = async (notificationData: any): Promise<any> => {
+  const response = await authFetch('settings/notifications', {
+    method: 'POST',
+    body: JSON.stringify(notificationData),
+  });
+  if (!response.ok) {
+    throw new Error('Erreur lors de la mise à jour des notifications');
+  }
+  return response.json();
+};
+
+export const updateUserSecurity = async (securityData: any): Promise<any> => {
+  const response = await authFetch('settings/security', {
+    method: 'POST',
+    body: JSON.stringify(securityData),
+  });
+  if (!response.ok) {
+    throw new Error('Erreur lors de la mise à jour de la sécurité');
+  }
+  return response.json();
+};
+
+export const updateUserSystem = async (systemData: any): Promise<any> => {
+  const response = await authFetch('settings/system', {
+    method: 'POST',
+    body: JSON.stringify(systemData),
+  });
+  if (!response.ok) {
+    throw new Error('Erreur lors de la mise à jour du système');
+  }
+  return response.json();
+};
+
+export const changeUserPassword = async (passwordData: any): Promise<any> => {
+  const response = await authFetch('settings/password', {
+    method: 'POST',
+    body: JSON.stringify(passwordData),
+  });
+  if (!response.ok) {
+    throw new Error('Erreur lors du changement de mot de passe');
+  }
+  return response.json();
 };
